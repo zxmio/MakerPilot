@@ -354,8 +354,7 @@
       "editFile": "Editar archivo: {pattern}",
       "searchFiles": "Buscar archivos que coincidan con: {pattern}",
       "searchContent": "Buscar contenido que coincida con: {pattern}",
-      "unknownPattern": "(desconocido)",
-      "deepseekRequest": "DeepSeek solicita permiso."
+      "unknownPattern": "(desconocido)"
     },
     "disclosure": {
       "expand": "{label} - haz clic para expandir",
@@ -375,10 +374,6 @@
       "permissionDenied": "{message} (Permiso denegado)",
       "preview": "Vista previa de imagen: {name}",
       "closePreview": "Cerrar vista previa de imagen"
-    },
-    "pi": {
-      "extension": "Extensión Pi",
-      "notification": "Notificación de la extensión Pi."
     },
     "sessionMessage": {
       "undelivered": "No se pudieron entregar los mensajes de {senders}.",
@@ -772,37 +767,10 @@
         "link": "Migrar a OpenCode v2"
       }
     },
-    "pi": {
-      "environment": {
-        "name": "Variables de entorno de Pi",
-        "desc": "Variables de entorno que se pasan solo a Pi."
-      }
-    },
     "grok": {
       "environment": {
         "name": "Variables de entorno de Grok Build",
         "desc": "Variables de entorno que se pasan solo a Grok Build. Los secretos de los modelos personalizados permanecen en el ámbito de este proveedor y se referencian desde la configuración nativa mediante env_key."
-      }
-    },
-    "deepseek": {
-      "installation": {
-        "desc": "La detección automática prioriza dsh y después busca Desktop en macOS o Windows. Si ambos están instalados, introduce la ruta .app de Desktop o su carpeta de instalación de Windows para seleccionarlo. Abre Desktop primero para completar su configuración.",
-        "desktop": "Se usa tu perfil nativo de Desktop.",
-        "web": "Se usa tu perfil web nativo."
-      },
-      "preset": "Preset",
-      "codeMode": {
-        "name": "Activar modo código",
-        "desc": "Se aplica desde el siguiente turno de cada conversación, incluidas las existentes. Añade run_code nativo junto a las herramientas directas."
-      },
-      "presetPlugins": {
-        "name": "Plugins adicionales del preset",
-        "desc": "Avanzado. Una lista YAML (formato de dsh) de filas de plugins nativos de dsh que se añaden al preset de chat de MakerPilot, cada una con su propio \"id\" y \"name\". Las filas no pueden reemplazar las de MakerPilot. Guardar reinicia DeepSeek Harness, lo que detiene los turnos en curso. Los plugins sin interfaz en MakerPilot, como el modo plan, pueden no funcionar."
-      },
-      "presetPreview": "Vista previa del preset",
-      "environment": {
-        "name": "Variables de entorno de DeepSeek Harness",
-        "desc": "Variables de entorno pasadas solo a DeepSeek Harness. Usa el perfil nativo web o Desktop seleccionado, tus credenciales, modelos y servidores MCP."
       }
     },
     "skills": {
@@ -811,7 +779,7 @@
         "shared": "Otros proveedores"
       },
       "claudeHelp": "Skills de Claude Code en .claude/skills/ y comandos en .claude/commands/.",
-      "sharedHelp": "Skills compartidos en .agents/skills/ para Codex, OpenCode, Pi, Grok Build y DeepSeek Harness.",
+      "sharedHelp": "Skills compartidos en .agents/skills/ para Codex, OpenCode y Grok Build.",
       "status": {
         "error": "No se pudieron leer las carpetas de skills: {message}"
       },
@@ -840,7 +808,7 @@
       "droppedFrontmatterWarning": "Al guardar solo se conservan el nombre y la descripción. Se eliminarán estas claves y el comportamiento de los proveedores puede cambiar: {keys}",
       "hidden": {
         "name": "Comandos y skills ocultos",
-        "desc": "Oculta comandos y skills del menú de comandos de todos los proveedores. Escribe los nombres exactos sin la barra inicial, uno por línea (los skills de Pi usan skill:nombre).",
+        "desc": "Oculta comandos y skills del menú de comandos de todos los proveedores. Escribe los nombres exactos sin la barra inicial, uno por línea.",
         "placeholder": "commit\ncompact\nskill:review"
       },
       "sync": {

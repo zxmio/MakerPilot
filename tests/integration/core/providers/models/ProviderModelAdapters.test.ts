@@ -8,28 +8,18 @@ import { assertClaudeModelAvailable } from '@/providers/claude/runtime/ClaudeMod
 import { createClaudeModels } from '@/providers/claude/runtime/ClaudeModels';
 import { assertCodexModelAvailable } from '@/providers/codex/runtime/CodexModelAvailability';
 import { createCodexModels } from '@/providers/codex/runtime/CodexModels';
-import { assertDeepSeekModelAvailable, createDeepSeekModels } from '@/providers/deepseek/runtime/DeepSeekModels';
 import { assertGrokModelAvailable } from '@/providers/grok/runtime/GrokModelAvailability';
 import { createGrokModels } from '@/providers/grok/runtime/GrokModels';
 import { assertOpencodeModelAvailable } from '@/providers/opencode/runtime/OpencodeModelAvailability';
 import { createOpencodeModels } from '@/providers/opencode/runtime/OpencodeModels';
-import { assertPiModelAvailable } from '@/providers/pi/runtime/PiModelAvailability';
-import { createPiModels } from '@/providers/pi/runtime/PiModels';
 
-const mockPiDiscover = jest.fn();
-jest.mock('@/providers/pi/runtime/PiModelDiscoveryService', () => ({
-  PiModelDiscoveryService: class { discoverModels = mockPiDiscover; },
-}));
-
-const assertions = { deepseek: assertDeepSeekModelAvailable, claude: assertClaudeModelAvailable, codex: assertCodexModelAvailable, grok: assertGrokModelAvailable, opencode: assertOpencodeModelAvailable, pi: assertPiModelAvailable };
+const assertions = { claude: assertClaudeModelAvailable, codex: assertCodexModelAvailable, grok: assertGrokModelAvailable, opencode: assertOpencodeModelAvailable };
 
 const browseOrders = {
-  deepseek: ['deepseek:native/selected', 'deepseek:native/unselected-catalog-entry'],
   claude: ['sonnet', 'unselected-catalog-entry'],
   codex: ['gpt-5.5', 'unselected-catalog-entry'],
   grok: ['selected', 'unselected-catalog-entry'],
   opencode: ['unselected-catalog-entry', 'anthropic/selected'],
-  pi: ['pi:anthropic/unselected-catalog-entry', 'pi:anthropic/selected'],
 };
 
 it.each(modelCatalogCases)('$id keeps native selection, aliases and metadata behind the common catalog', async ({id, selected, populate, read}) => {
@@ -40,14 +30,11 @@ it.each(modelCatalogCases)('$id keeps native selection, aliases and metadata beh
   const host = { settings, mutateSettings: coordinator.mutate.bind(coordinator), mutateSettingsConditionally: coordinator.mutateConditionally.bind(coordinator), notifyProviderChatOptionsChanged: jest.fn() } as unknown as ProviderHost;
   const discovery = jest.fn(async () => ({ changed: true, refreshed: true, kind: 'completed' as const, catalog: null, models: [], persistedSettingsChanged: false }));
   const warmModelsMetadata = jest.fn(async () => true);
-  mockPiDiscover.mockResolvedValue({ kind: 'completed', models: read(settings) });
   const factories: Record<string, () => ProviderModelCatalog> = {
-    deepseek: () => createDeepSeekModels(host, async () => { await discovery(); return { groups: [{ id: 'native', models: [{ id: 'selected', name: 'Selected label' }, { id: 'unselected-catalog-entry', name: 'Unselected' }] }] }; }),
     claude: () => createClaudeModels(host, discovery),
     codex: () => createCodexModels(host, { refresh: discovery }),
     grok: () => createGrokModels(host, { refresh: discovery }),
     opencode: () => createOpencodeModels(host, { discoverModels: discovery, warmModelsMetadata }),
-    pi: () => createPiModels(host),
   };
   const catalog = factories[id]();
   const discoveredModels = structuredClone(read(settings));
@@ -57,7 +44,7 @@ it.each(modelCatalogCases)('$id keeps native selection, aliases and metadata beh
   expect(catalog.getSnapshot().defaultModelId).toBe(selectedId);
   expect(() => assertions[id](settings, selected)).not.toThrow();
   await catalog.refresh();
-  const discover = id === 'pi' ? mockPiDiscover : discovery;
+  const discover = discovery;
   const calls = discover.mock.calls.length;
   catalog.markStale();
   await catalog.refresh();

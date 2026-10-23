@@ -137,51 +137,39 @@ describe('ProviderSettingsCoordinator', () => {
       expect(conversationSnapshot.serviceTier).toBe(expectedServiceTier);
     });
 
-    it('uses a Pi conversation model preference before normalizing against the saved provider model', () => {
-      const deepSeekModel = 'pi:deepseek/deepseek-reasoner';
-      const gptModel = 'pi:openai/gpt-5';
+    it('uses a conversation model preference before normalizing against the saved provider model', () => {
+      const savedModel = 'opencode:deepseek/deepseek-reasoner';
+      const conversationModel = 'opencode:openai/gpt-5';
       const settings: Record<string, unknown> = {
         effortLevel: 'minimal',
-        model: deepSeekModel,
+        model: savedModel,
         providerConfigs: {
-          pi: {
+          opencode: {
             discoveredModels: [
-              {
-                encodedId: deepSeekModel,
-                id: 'deepseek-reasoner',
-                input: ['text'],
-                label: 'DeepSeek Reasoner',
-                provider: 'deepseek',
-                reasoning: true,
-                thinkingLevels: ['off', 'high'],
-              },
-              {
-                encodedId: gptModel,
-                id: 'gpt-5',
-                input: ['text'],
-                label: 'GPT-5',
-                provider: 'openai',
-                reasoning: true,
-                thinkingLevels: ['off', 'minimal', 'low', 'medium', 'high', 'xhigh'],
-              },
+              { rawId: 'deepseek/deepseek-reasoner', label: 'DeepSeek Reasoner' },
+              { rawId: 'openai/gpt-5', label: 'GPT-5' },
             ],
             enabled: true,
-            preferredThinkingByModel: {
-              [deepSeekModel]: 'high',
-              [gptModel]: 'minimal',
+            thinkingOptionsByModel: {
+              'deepseek/deepseek-reasoner': [{ label: 'High', value: 'high' }],
+              'openai/gpt-5': [{ label: 'Minimal', value: 'minimal' }, { label: 'High', value: 'high' }],
             },
-            visibleModels: [deepSeekModel, gptModel],
+            preferredThinkingByModel: {
+              'deepseek/deepseek-reasoner': 'high',
+              'openai/gpt-5': 'minimal',
+            },
+            visibleModels: ['deepseek/deepseek-reasoner', 'openai/gpt-5'],
           },
         },
-        savedProviderEffort: { pi: 'minimal' },
-        savedProviderModel: { pi: deepSeekModel },
+        savedProviderEffort: { opencode: 'high' },
+        savedProviderModel: { opencode: savedModel },
         serviceTier: 'default',
-        settingsProvider: 'pi',
+        settingsProvider: 'opencode',
       };
 
-      const snapshot = getProviderSettingsSnapshotWithModel(settings, 'pi', gptModel);
+      const snapshot = getProviderSettingsSnapshotWithModel(settings, 'opencode', conversationModel);
 
-      expect(snapshot.model).toBe(gptModel);
+      expect(snapshot.model).toBe(conversationModel);
       expect(snapshot.effortLevel).toBe('minimal');
     });
   });

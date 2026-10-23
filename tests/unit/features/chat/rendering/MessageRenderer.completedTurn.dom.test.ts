@@ -23,6 +23,9 @@ HTMLElement.prototype.empty = function () { this.replaceChildren(); };
 HTMLElement.prototype.addClass = function (...classes) { this.classList.add(...classes); };
 HTMLElement.prototype.removeClass = function (...classes) { this.classList.remove(...classes); };
 
+/** Conversation branches are a provider capability that no built-in provider currently declares. */
+const branchingCapabilities = () => ({ ...ProviderRegistry.getCapabilities('claude'), supportsConversationBranches: true });
+
 function setup(providerId = 'claude') {
   const messagesEl = document.body.createDiv();
   const fork = jest.fn().mockResolvedValue(undefined);
@@ -463,7 +466,7 @@ it('keeps requested work on both sides of a mid-response notification in its own
   renderer.dispose();
 });
 
-it.each(['claude', 'pi', 'opencode', 'codex'])('shows native throughput for %s on replay', async (provider) => {
+it.each(['claude', 'opencode', 'codex'])('shows native throughput for %s on replay', async (provider) => {
   const { renderer, messagesEl } = setup(provider);
   const response = { ...messages[2], turnStats: { outputTokens: 125, durationMs: 2500 } };
   renderer.renderMessages([messages[0], response], () => 'Hello');
@@ -520,14 +523,14 @@ it('keeps time after throughput when timestamps are refreshed or toggled', () =>
   renderer.dispose();
 });
 
-it('renders accessible Pi branch controls at the prompt and disables them while busy', async () => {
+it('renders accessible branch controls at the prompt and disables them while busy', async () => {
   const messagesEl = document.body.createDiv();
   const navigate = jest.fn().mockResolvedValue(undefined);
   let busy = false;
   const renderer = new MessageRenderer(
     { app: {}, settings: { mediaFolder: '' } } as any,
     new Component() as any,
-    messagesEl, undefined, undefined, () => ProviderRegistry.getCapabilities('pi'),
+    messagesEl, undefined, undefined, branchingCapabilities,
     { navigate, isBusy: () => busy },
   );
   const prompt: ChatMessage = { id: 'user', role: 'user', content: 'Try B', timestamp: 1,
@@ -579,7 +582,7 @@ it('shows the tree action from the second live prompt before native IDs arrive a
   const renderer = new MessageRenderer(
     { app: {}, settings: { mediaFolder: '' } } as any,
     new Component() as any,
-    messagesEl, undefined, undefined, () => ProviderRegistry.getCapabilities('pi'),
+    messagesEl, undefined, undefined, branchingCapabilities,
     { navigate, isBusy: () => busy },
   );
   const first: ChatMessage = { ...messages[0], treeBranches: ['native-u1'] };
@@ -623,7 +626,7 @@ it.each([true, false])('enables branches after switching and native history corr
   };
   const renderer: MessageRenderer = new MessageRenderer(plugin as any,
     new Component() as any,
-    messagesEl, undefined, undefined, () => ProviderRegistry.getCapabilities('pi'), {
+    messagesEl, undefined, undefined, branchingCapabilities, {
       navigate: (id, target) => controller.navigateBranch(id, target),
       isBusy: () => state.isRewinding,
     });
@@ -653,14 +656,14 @@ it.each([true, false])('enables branches after switching and native history corr
   renderer.dispose();
 });
 
-it('orders the Pi prompt toolbar as branches, tree, copy, time through live and replay refreshes', async () => {
+it('orders the branching prompt toolbar as branches, tree, copy, time through live and replay refreshes', async () => {
   const messagesEl = document.body.createDiv();
   const fork = jest.fn().mockResolvedValue(undefined);
   const settings = { mediaFolder: '', showMessageTimestamps: true };
   let busy = true;
   const renderer = new MessageRenderer({ app: {}, settings } as any,
     new Component() as any,
-    messagesEl, undefined, fork, () => ProviderRegistry.getCapabilities('pi'),
+    messagesEl, undefined, fork, branchingCapabilities,
     { navigate: jest.fn(), isBusy: () => busy });
   const first: ChatMessage = { ...messages[0], treeBranches: ['native-u1'] };
   const prompt: ChatMessage = { id: 'second', role: 'user', content: 'Try B', timestamp: 2 };
@@ -728,7 +731,7 @@ it('previews a branch without saving it and restores history when focus leaves t
   const plugin = { app: {}, settings: {}, updateConversation: jest.fn() };
   const renderer: MessageRenderer = new MessageRenderer(plugin as any,
     new Component() as any,
-    messagesEl, undefined, undefined, () => ProviderRegistry.getCapabilities('pi'),
+    messagesEl, undefined, undefined, branchingCapabilities,
     { navigate: (id, target) => controller.navigateBranch(id, target), isBusy: () => state.isRewinding });
   const controller = new ConversationController({ plugin, state, renderer,
     ...createConversationPorts({ state, getInputEl: () => inputEl, getImageContextManager: () => null }),

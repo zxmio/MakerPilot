@@ -354,8 +354,7 @@
       "editFile": "Edit file: {pattern}",
       "searchFiles": "Search files matching: {pattern}",
       "searchContent": "Search content matching: {pattern}",
-      "unknownPattern": "(unknown)",
-      "deepseekRequest": "DeepSeek requests permission."
+      "unknownPattern": "(unknown)"
     },
     "disclosure": {
       "expand": "{label} - click to expand",
@@ -375,10 +374,6 @@
       "permissionDenied": "{message} (Permission denied)",
       "preview": "Image preview: {name}",
       "closePreview": "Close image preview"
-    },
-    "pi": {
-      "extension": "Pi extension",
-      "notification": "Pi extension notification."
     },
     "sessionMessage": {
       "undelivered": "Messages from {senders} could not be delivered.",
@@ -772,37 +767,10 @@
         "link": "Migrate to OpenCode v2"
       }
     },
-    "pi": {
-      "environment": {
-        "name": "Pi environment variables",
-        "desc": "Environment variables passed only to Pi."
-      }
-    },
     "grok": {
       "environment": {
         "name": "Grok Build environment variables",
         "desc": "Environment variables passed only to Grok Build. Custom-model secrets stay in this provider scope and are referenced from native config by env_key."
-      }
-    },
-    "deepseek": {
-      "installation": {
-        "desc": "Auto prefers dsh, then discovers Desktop on macOS or Windows. To use Desktop when both are installed, enter its .app path or Windows install folder. Open Desktop once to complete setup.",
-        "desktop": "Using your native Desktop profile.",
-        "web": "Using your native Web profile."
-      },
-      "preset": "Preset",
-      "codeMode": {
-        "name": "Enable code mode",
-        "desc": "Applies from each conversation's next turn, including existing conversations. Adds native run_code alongside direct tools."
-      },
-      "presetPlugins": {
-        "name": "Additional preset plugins",
-        "desc": "Advanced. A YAML list (dsh's format) of native dsh plugin rows appended to MakerPilot's chat preset, each with its own \"id\" and \"name\". Rows cannot replace MakerPilot's own. Saving restarts DeepSeek Harness, which stops running turns. Plugins MakerPilot has no interface for, such as plan mode, may not work."
-      },
-      "presetPreview": "Preset preview",
-      "environment": {
-        "name": "DeepSeek Harness environment variables",
-        "desc": "Environment variables passed only to DeepSeek Harness. Uses your selected native Web or Desktop profile, credentials, models and MCP servers."
       }
     },
     "skills": {
@@ -811,7 +779,7 @@
         "shared": "Other providers"
       },
       "claudeHelp": "Claude Code skills in .claude/skills/ and commands in .claude/commands/.",
-      "sharedHelp": "Shared skills in .agents/skills/ for Codex, OpenCode, Pi, Grok Build and DeepSeek Harness.",
+      "sharedHelp": "Shared skills in .agents/skills/ for Codex, OpenCode and Grok Build.",
       "status": {
         "error": "Could not read the skill folders: {message}"
       },
@@ -840,7 +808,7 @@
       "droppedFrontmatterWarning": "Saving keeps only name and description. These keys will be removed and provider behavior may change: {keys}",
       "hidden": {
         "name": "Hidden commands and skills",
-        "desc": "Hide commands and skills from every provider's command menu. Enter exact names without the leading slash, one per line (Pi skills use skill:name).",
+        "desc": "Hide commands and skills from every provider's command menu. Enter exact names without the leading slash, one per line.",
         "placeholder": "commit\ncompact\nskill:review"
       },
       "sync": {

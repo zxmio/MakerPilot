@@ -15,7 +15,6 @@ import {
 } from '@/providers/codex/settings';
 import { getGrokProviderSettings } from '@/providers/grok/settings';
 import { getOpencodeProviderSettings } from '@/providers/opencode/settings';
-import { getPiProviderSettings } from '@/providers/pi/settings';
 
 const mockGetHostnameKey = jest.fn(() => 'host-a');
 const mockGetLegacyDeviceSettingsKey = jest.fn<string | null, []>(() => null);
@@ -462,9 +461,7 @@ describe('ClaudianSettingsStorage', () => {
       const claudeSettings = getClaudeProviderSettings(result);
       const codexSettings = getCodexProviderSettings(result);
       const opencodeSettings = getOpencodeProviderSettings(result);
-      const piSettings = getPiProviderSettings(result);
       const persistedOpencodeConfig = result.providerConfigs.opencode as Record<string, unknown>;
-      const persistedPiConfig = result.providerConfigs.pi as Record<string, unknown>;
 
       expect(claudeSettings.cliPathsByHost).toEqual({
         'host-a': '/custom/claude-a',
@@ -488,17 +485,9 @@ describe('ClaudianSettingsStorage', () => {
         'host-a': '/custom/opencode-a',
         'host-b': '/custom/opencode-b',
       });
-      expect(piSettings.cliPathsByHost).toEqual({
-        'host-a': '/custom/pi-a',
-        'host-b': '/custom/pi-b',
-      });
       expect(persistedOpencodeConfig.cliPathsByHost).toEqual({
         'host-a': '/custom/opencode-a',
         'host-b': '/custom/opencode-b',
-      });
-      expect(persistedPiConfig.cliPathsByHost).toEqual({
-        'host-a': '/custom/pi-a',
-        'host-b': '/custom/pi-b',
       });
       expect(mockAdapter.write).toHaveBeenCalledTimes(1);
     });

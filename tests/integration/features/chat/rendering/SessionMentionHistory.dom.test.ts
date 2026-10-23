@@ -12,7 +12,6 @@ import type { ChatMessage } from '@/core/types';
 import { MessageRenderer } from '@/features/chat/rendering/MessageRenderer';
 import { loadSDKSessionMessages } from '@/providers/claude/history/ClaudeHistoryStore';
 import { mapOpencodeMessages } from '@/providers/opencode/history/OpencodeHistoryStore';
-import { parsePiSessionContent } from '@/providers/pi/history/PiHistoryStore';
 
 const writeClaudeSession = useClaudeSessionFiles();
 
@@ -27,7 +26,7 @@ beforeEach(() => {
   });
 });
 
-it.each(['claude', 'codex', 'opencode', 'pi', 'grok'] as const)('hides snapshot XML after %s native history reload', async provider => {
+it.each(['claude', 'codex', 'opencode', 'grok'] as const)('hides snapshot XML after %s native history reload', async provider => {
   let messages: ChatMessage[];
   switch (provider) {
     case 'claude':
@@ -39,9 +38,6 @@ it.each(['claude', 'codex', 'opencode', 'pi', 'grok'] as const)('hides snapshot 
       break;
     case 'opencode':
       messages = mapOpencodeMessages([{ info: { id: 'u', role: 'user', time: { created: testDate().getTime() } }, parts: [{ id: 'p', type: 'text', text: prompt }] }]);
-      break;
-    case 'pi':
-      messages = parsePiSessionContent(JSON.stringify({ type: 'message', id: 'u', message: { role: 'user', content: prompt } }));
       break;
     case 'grok':
       messages = parseGrokHistoryContent(JSON.stringify({ method: 'session/update', timestamp: testDate().getTime() / 1000, params: { sessionId: 's', update: { sessionUpdate: 'user_message_chunk', messageId: 'u', content: { type: 'text', text: prompt }, _meta: { promptIndex: 0 } } } }) + '\n' + JSON.stringify({ method: 'session/update', params: { sessionId: 's', update: { sessionUpdate: 'turn_completed', stop_reason: 'end_turn' } } }), 's').messages.filter(message => message.role === 'user');

@@ -16,15 +16,12 @@ import { getClaudeModelOptions, getClaudeSupportedEffortLevels } from '@/provide
 import { createClaudeModels, discoverClaudeModels } from '@/providers/claude/runtime/ClaudeModels';
 import { updateClaudeProviderSettings } from '@/providers/claude/settings';
 import { updateCodexProviderSettings } from '@/providers/codex/settings';
-import { updateDeepSeekProviderSettings } from '@/providers/deepseek/settings';
 import { updateCurrentGrokCatalog, updateGrokProviderSettings } from '@/providers/grok/settings';
 import { updateOpencodeProviderSettings } from '@/providers/opencode/settings';
-import { updatePiProviderSettings } from '@/providers/pi/settings';
 
 const update = {
-  deepseek: updateDeepSeekProviderSettings,
   claude: updateClaudeProviderSettings, codex: updateCodexProviderSettings,
-  grok: updateGrokProviderSettings, opencode: updateOpencodeProviderSettings, pi: updatePiProviderSettings,
+  grok: updateGrokProviderSettings, opencode: updateOpencodeProviderSettings,
 };
 
 function makeHost() {
@@ -233,9 +230,7 @@ it.each(cases)('$id detects missing effort fields in an otherwise present select
   const { host } = makeHost();
   populate(host.settings);
   const config = host.settings.providerConfigs[id]!;
-  if (id === 'deepseek') delete (config.discoveredModels as any[])[0].reasoning;
   if (id === 'codex') delete (config.discoveredModels as any[])[0].supportedReasoningEfforts;
-  if (id === 'pi') delete (config.discoveredModels as any[])[0].thinkingLevels;
   expect(ProviderRegistry.getSettingsStorageAdapter(id).needsReasoningMetadata!(host.settings)).toBe(true);
 });
 
@@ -250,16 +245,13 @@ it.each(cases)('$id detects a selected model missing from the catalog despite re
   expect(ProviderRegistry.getSettingsStorageAdapter(id).needsReasoningMetadata!(host.settings)).toBe(true);
 });
 
-it.each(['claude', 'grok', 'opencode', 'pi'] as const)('%s retains confirmed non-reasoning metadata without querying on every reload', async id => {
+it.each(['claude', 'grok', 'opencode'] as const)('%s retains confirmed non-reasoning metadata without querying on every reload', async id => {
   const { host, storage } = makeHost();
   cases.find(entry => entry.id === id)!.populate(host.settings);
   const config = host.settings.providerConfigs[id]!;
   const selected = (config.visibleModels as string[])[0];
   if (id === 'claude') Object.assign((config.discoveredModels as any[])[0], {
     supportedEffortLevels: [], reasoningMetadataResolved: true,
-  });
-  if (id === 'pi') Object.assign((config.discoveredModels as any[])[0], {
-    thinkingLevels: ['off'], reasoning: false,
   });
   if (id === 'opencode') config.thinkingOptionsByModel = { [selected]: [] };
   if (id === 'grok') updateCurrentGrokCatalog(host.settings, {

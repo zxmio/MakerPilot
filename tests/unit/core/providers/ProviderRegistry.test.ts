@@ -76,29 +76,17 @@ describe('ProviderRegistry', () => {
     expect(ProviderRegistry.getSubagentAdapter('codex')).toMatchObject({
       protocol: 'lifecycle',
     });
-    expect(ProviderRegistry.getSubagentAdapter('pi')).toMatchObject({
-      protocol: 'lifecycle',
-    });
 
     expect(claudeAdapter?.isSpawnTool('Agent')).toBe(true);
     expect(claudeAdapter?.isSpawnTool('Task')).toBe(false);
     expect(opencodeAdapter?.isSpawnTool('Agent')).toBe(true);
     expect(opencodeAdapter?.isSpawnTool('Task')).toBe(false);
 
-    for (const providerId of ['claude', 'opencode', 'grok', 'codex', 'pi'] as const) {
+    for (const providerId of ['claude', 'opencode', 'grok', 'codex'] as const) {
       expect(ProviderRegistry.getCapabilities(providerId)).not.toHaveProperty(
         'supportsLegacySubagentTools',
       );
     }
-  });
-
-  it('returns Pi capabilities', () => {
-    const caps = ProviderRegistry.getCapabilities('pi');
-    expect(caps.providerId).toBe('pi');
-    expect(caps.supportsProviderCommands).toBe(true);
-    expect(caps.supportsImageAttachments).toBe(true);
-    expect(caps.supportsTurnSteer).toBe(true);
-    expect(caps.supportsFork).toBe(true);
   });
 
   it('lists registered provider ids', () => {
@@ -106,7 +94,8 @@ describe('ProviderRegistry', () => {
     expect(ids).toContain('claude');
     expect(ids).toContain('codex');
     expect(ids).toContain('grok');
-    expect(ids).toContain('pi');
+    expect(ids).not.toContain('pi');
+    expect(ids).not.toContain('deepseek');
   });
 
   it('filters enabled provider ids using registration metadata', () => {
@@ -137,9 +126,10 @@ describe('ProviderRegistry', () => {
         codex: { enabled: true },
         grok: { enabled: true },
         opencode: { enabled: true },
+        // A removed provider's leftover settings are ignored.
         pi: { enabled: true },
       },
-    })).toEqual(['opencode', 'pi', 'grok', 'codex', 'claude']);
+    })).toEqual(['opencode', 'grok', 'codex', 'claude']);
   });
 
   it('exposes the blank-tab provider order from top to bottom', () => {
@@ -150,7 +140,7 @@ describe('ProviderRegistry', () => {
         opencode: { enabled: true },
         pi: { enabled: true },
       },
-    })).toEqual(['claude', 'codex', 'grok', 'pi', 'opencode']);
+    })).toEqual(['claude', 'codex', 'grok', 'opencode']);
   });
 
   it('exposes title generation models only from enabled providers', () => {

@@ -9,10 +9,8 @@ import { ProviderRegistry } from '@/core/providers/ProviderRegistry';
 import type { VaultFileAdapter } from '@/core/storage/VaultFileAdapter';
 import { getClaudeProviderSettings } from '@/providers/claude/settings';
 import { getCodexProviderSettings } from '@/providers/codex/settings';
-import { getDeepSeekProviderSettings } from '@/providers/deepseek/settings';
 import { getGrokProviderSettings, updateCurrentGrokCatalog } from '@/providers/grok/settings';
 import { getOpencodeProviderSettings } from '@/providers/opencode/settings';
-import { getPiProviderSettings } from '@/providers/pi/settings';
 
 it.each(cases)('$id persists selected metadata without saving the available catalog', async ({ id, populate, read }) => {
   const settings = structuredClone(DEFAULT_CLAUDIAN_SETTINGS);
@@ -42,17 +40,13 @@ it.each(cases)('$id keeps an unavailable saved selection unchanged', ({ id: prov
   populate(settings);
   const current = settings.providerConfigs[providerId]!;
   current.visibleModels = [...current.visibleModels as string[], 'missing-model'];
-  if (providerId === 'deepseek') current.visibleModels = ['deepseek:native/missing-model'];
-  if (providerId === 'pi') current.visibleModels = ['pi:anthropic/missing-model'];
   if (providerId === 'grok') current.visibleModels = ['missing-model'];
   if (providerId === 'codex') current.visibleModels = ['missing-model'];
   const decoded = {
-    deepseek: getDeepSeekProviderSettings,
     claude: getClaudeProviderSettings,
     codex: getCodexProviderSettings,
     grok: getGrokProviderSettings,
     opencode: getOpencodeProviderSettings,
-    pi: getPiProviderSettings,
   }[providerId](settings);
   expect(decoded.visibleModels).toEqual(current.visibleModels);
   expect(settings.model).toBe(selected);
@@ -80,9 +74,7 @@ it.each(cases)('$id does not restore removed models from an older selected snaps
   expect(unavailable.providerConfigs[id]!.visibleModels).toEqual(selected);
   expect(read(unavailable)).toEqual([]);
   const options = ProviderRegistry.getChatUIConfig(id).getModelOptions(unavailable);
-  const unavailableOption = expect.objectContaining({ value: (selected as string[])[0], label: expect.stringContaining('unavailable') });
-  const expectedOptions = id === 'deepseek' ? [unavailableOption] : [];
-  expect(options).toEqual(expectedOptions);
+  expect(options).toEqual([]);
 });
 
 it.each(cases)('$id keeps runtime catalog and selection intact when persistence fails', async ({ id, populate, read }) => {
@@ -122,10 +114,10 @@ it.each(cases)('$id removes deselected aliases, preferences and saved effort pro
   populate(settings);
   const config = settings.providerConfigs[id]!;
   const selectedId = (config.visibleModels as string[])[0];
-  const removedId = id === 'pi' ? 'pi:anthropic/unselected-catalog-entry' : 'unselected-catalog-entry';
+  const removedId = 'unselected-catalog-entry';
   config.modelAliases = { [selectedId]: 'Keep alias', [removedId]: 'Remove alias' };
   if (id === 'grok') config.preferredReasoningByModel = { [selectedId]: 'high', [removedId]: 'medium' };
-  if (id === 'pi' || id === 'opencode') config.preferredThinkingByModel = { [selectedId]: 'high', [removedId]: 'medium' };
+  if (id === 'opencode') config.preferredThinkingByModel = { [selectedId]: 'high', [removedId]: 'medium' };
   if (id === 'opencode') config.thinkingOptionsByModel = {
     [selectedId]: [{ label: 'High', value: 'high' }],
     [removedId]: [{ label: 'Medium', value: 'medium' }],

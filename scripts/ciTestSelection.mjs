@@ -7,10 +7,9 @@ import suites from './testSuites.cjs';
 
 const fullSelection = {
   testFiles: null, scriptTests: null, crossPlatformTests: null,
-  crossPlatform: true, piWindows: true,
+  crossPlatform: true,
 };
 const docsTest = 'tests/unit/docs/Documentation.test.ts';
-const piTest = 'tests/integration/providers/pi/runtime/PiSubprocess.windows.test.ts';
 const isDocumentation = file => file.endsWith('.md') || file.startsWith('docs/');
 const isJestTest = file => /^tests\/(?:unit|integration)\/.*\.test\.ts$/.test(file);
 const isGraphInput = file => /^(?:src|tests)\/.*\.(?:[cm]?[jt]sx?|json)$/.test(file);
@@ -33,7 +32,6 @@ const fileConsumers = [
     'tests/unit/features/chat/navigation/NavigationSidebar.dom.test.ts',
     'tests/unit/features/chat/rendering/MessageRenderer.codeFences.dom.test.ts',
   ]],
-  [/^tests\/fixtures\/providers\/deepseek\/runtime\//, ['tests/integration/providers/deepseek/runtime/DeepSeekHostProcess.test.ts']],
   [/^tests\/fixtures\/providers\/grok\/history\//, [
     'tests/unit/providers/grok/history/GrokConversationHistoryService.test.ts',
     'tests/unit/providers/grok/history/GrokHistoryStore.test.ts',
@@ -92,12 +90,10 @@ export function selectCiTests({ changes, relatedTests, eventName }) {
   }
   const testFiles = [...files];
   const crossPlatformTests = suites.crossPlatformTests.filter(file => files.has(file));
-  const piWindows = files.has(piTest);
   return {
     testFiles, scriptTests: [...scripts], crossPlatformTests,
-    crossPlatform: crossPlatformTests.length > 0 || piWindows
+    crossPlatform: crossPlatformTests.length > 0
       || scripts.has('scripts/ciTestSelection.test.mjs') || scripts.has('scripts/run-tests.test.mjs'),
-    piWindows,
   };
 }
 
@@ -147,7 +143,6 @@ function main() {
     `script-tests=${JSON.stringify(selection.scriptTests)}`,
     `cross-platform-tests=${JSON.stringify(selection.crossPlatformTests)}`,
     `cross-platform=${selection.crossPlatform}`,
-    `pi-windows=${selection.piWindows}`,
     `has-tests=${selection.testFiles === null || selection.testFiles.length > 0
       || selection.scriptTests === null || selection.scriptTests.length > 0}`,
   ].join('\n');

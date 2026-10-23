@@ -66,20 +66,10 @@ test('real dependency discovery retains native launch checks for shared process 
     'tests/integration/core/process/ManagedStdioProcess.test.ts',
     'tests/integration/core/process/ProcessProbe.test.ts',
     'tests/integration/core/process/loginShellPath.test.ts',
-    'tests/integration/providers/deepseek/runtime/DeepSeekHostProcess.test.ts',
     'tests/integration/providers/opencode/http/OpencodeSharedServer.test.ts',
-    'tests/integration/providers/pi/execution/PiExecutionKernel.test.ts',
   ]);
-  assert.equal(result.piWindows, true);
   assert.ok(result.testFiles.includes('tests/unit/core/process/windowsCmdShim.test.ts'));
   assert.ok(result.testFiles.includes('tests/unit/core/process/ManagedStdioProcess.test.ts'));
-});
-
-test('Pi-only changes retain native verification without unrelated process suites', () => {
-  const result = select(['tests/integration/providers/pi/runtime/PiSubprocess.windows.test.ts']);
-  assert.equal(result.crossPlatform, true);
-  assert.equal(result.piWindows, true);
-  assert.deepEqual(result.crossPlatformTests, []);
 });
 
 test('changed tests run directly, while removed tests are omitted', () => {
@@ -132,12 +122,6 @@ test('filesystem-read documentation, styles, and captured fixtures retain their 
   }
 });
 
-test('native Pi launch runs only when affected', () => {
-  const pi = 'tests/integration/providers/pi/runtime/PiSubprocess.windows.test.ts';
-  assert.equal(select(['src/providers/pi/runtime/PiSubprocess.ts'], [pi]).piWindows, true);
-  assert.equal(select(['src/features/chat/ClaudianView.ts'], [panel]).piWindows, false);
-});
-
 test('script edits select their script tests without unrelated Jest work', () => {
   const result = select(['scripts/summarize-jest-results.mjs']);
   assert.deepEqual(result.testFiles, []);
@@ -166,7 +150,6 @@ test('unsafe deletions and global or unknown changes retain full verification', 
     assert.equal(result.testFiles, null);
     assert.equal(result.crossPlatformTests, null);
     assert.equal(result.scriptTests, null);
-    assert.equal(result.piWindows, true);
   }
 });
 
@@ -245,7 +228,6 @@ test('the CI entry point handles real Git ranges, renames, missing bases and rel
     assert.equal(tag['test-files'], null);
     assert.equal(tag['script-tests'], null);
     assert.equal(tag['cross-platform-tests'], null);
-    assert.equal(tag['pi-windows'], true);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

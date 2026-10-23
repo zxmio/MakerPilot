@@ -15,10 +15,8 @@ describe('built-in ProviderModule catalog', () => {
     expect(BUILT_IN_PROVIDER_MODULES.map(module => module.id)).toEqual([
       'claude',
       'codex',
-      'deepseek',
       'grok',
       'opencode',
-      'pi',
       'antigravity',
     ]);
     for (const module of BUILT_IN_PROVIDER_MODULES) {
@@ -52,17 +50,12 @@ describe('built-in ProviderModule catalog', () => {
       reasoningSummary: 'verbose',
       safeMode: 'danger-full-access',
     });
-    Object.assign(getProviderConfig(malformedSettings, 'pi'), {
-      toolMode: 'danger-full-access',
-    });
 
     const defaultEnabled: Record<string, boolean> = {
       claude: true,
       codex: false,
       grok: false,
       opencode: false,
-      pi: false,
-      deepseek: false,
       antigravity: false,
     };
 
@@ -97,7 +90,6 @@ describe('built-in ProviderModule catalog', () => {
       reasoningSummary: 'detailed',
       safeMode: 'read-only',
     });
-    expect(getProviderConfig(normalizedSettings, 'pi')).not.toHaveProperty('toolMode');
   });
 
   it('drops the retired OpenCode selected mode through provider storage', () => {

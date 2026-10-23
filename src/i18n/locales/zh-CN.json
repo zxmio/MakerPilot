@@ -354,8 +354,7 @@
       "editFile": "编辑文件：{pattern}",
       "searchFiles": "搜索匹配的文件：{pattern}",
       "searchContent": "搜索匹配的内容：{pattern}",
-      "unknownPattern": "（未知）",
-      "deepseekRequest": "DeepSeek 请求授权。"
+      "unknownPattern": "（未知）"
     },
     "disclosure": {
       "expand": "{label} - 点击展开",
@@ -375,10 +374,6 @@
       "permissionDenied": "{message}（无访问权限）",
       "preview": "图片预览：{name}",
       "closePreview": "关闭图片预览"
-    },
-    "pi": {
-      "extension": "Pi 扩展",
-      "notification": "Pi 扩展通知。"
     },
     "sessionMessage": {
       "undelivered": "无法投递来自 {senders} 的消息。",
@@ -772,37 +767,10 @@
         "link": "迁移到 OpenCode v2"
       }
     },
-    "pi": {
-      "environment": {
-        "name": "Pi 环境变量",
-        "desc": "仅传递给 Pi 的环境变量。"
-      }
-    },
     "grok": {
       "environment": {
         "name": "Grok Build 环境变量",
         "desc": "仅传递给 Grok Build 的环境变量。自定义模型的密钥保留在此提供商范围内，并在原生配置中通过 env_key 引用。"
-      }
-    },
-    "deepseek": {
-      "installation": {
-        "desc": "自动模式优先使用 dsh，其次检测 macOS 或 Windows 上的 Desktop。两者都已安装时，输入 Desktop 的 .app 路径或 Windows 安装文件夹即可选择它。请先打开 Desktop 完成初始设置。",
-        "desktop": "使用你的原生 Desktop 配置文件。",
-        "web": "使用你的原生 Web 配置文件。"
-      },
-      "preset": "预设",
-      "codeMode": {
-        "name": "启用代码模式",
-        "desc": "从每个对话的下一轮开始生效，包括已有对话。在直接工具之外添加原生 run_code。"
-      },
-      "presetPlugins": {
-        "name": "附加预设插件",
-        "desc": "高级。追加到 MakerPilot 聊天预设的原生 dsh 插件行 YAML 列表（dsh 格式），每行需有自己的 \"id\" 和 \"name\"。这些行不能替换 MakerPilot 自己的行。保存会重启 DeepSeek Harness，并停止正在进行的轮次。MakerPilot 没有界面支持的插件（如计划模式）可能无法正常工作。"
-      },
-      "presetPreview": "预设预览",
-      "environment": {
-        "name": "DeepSeek Harness 环境变量",
-        "desc": "仅传递给 DeepSeek Harness 的环境变量。使用所选的原生 Web 或 Desktop 配置文件、凭据、模型和 MCP 服务器。"
       }
     },
     "skills": {
@@ -811,7 +779,7 @@
         "shared": "其他服务商"
       },
       "claudeHelp": ".claude/skills/ 中的 Claude Code 技能和 .claude/commands/ 中的命令。",
-      "sharedHelp": ".agents/skills/ 中供 Codex、OpenCode、Pi、Grok Build 和 DeepSeek Harness 使用的共享技能。",
+      "sharedHelp": ".agents/skills/ 中供 Codex、OpenCode 和 Grok Build 使用的共享技能。",
       "status": {
         "error": "无法读取技能文件夹:{message}"
       },
@@ -840,7 +808,7 @@
       "droppedFrontmatterWarning": "保存后仅保留名称和描述。以下键将被移除,服务商的行为可能改变:{keys}",
       "hidden": {
         "name": "隐藏的命令和技能",
-        "desc": "在所有服务商的命令菜单中隐藏命令和技能。输入不带前导斜杠的准确名称,每行一个(Pi 技能使用 skill:名称)。",
+        "desc": "在所有服务商的命令菜单中隐藏命令和技能。输入不带前导斜杠的准确名称,每行一个。",
         "placeholder": "commit\ncompact\nskill:review"
       },
       "sync": {

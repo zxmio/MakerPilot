@@ -354,8 +354,7 @@
       "editFile": "ファイルを編集：{pattern}",
       "searchFiles": "一致するファイルを検索：{pattern}",
       "searchContent": "一致する内容を検索：{pattern}",
-      "unknownPattern": "（不明）",
-      "deepseekRequest": "DeepSeek が権限を要求しています。"
+      "unknownPattern": "（不明）"
     },
     "disclosure": {
       "expand": "{label} - クリックして展開",
@@ -375,10 +374,6 @@
       "permissionDenied": "{message}（アクセスが拒否されました）",
       "preview": "画像プレビュー：{name}",
       "closePreview": "画像プレビューを閉じる"
-    },
-    "pi": {
-      "extension": "Pi 拡張機能",
-      "notification": "Pi 拡張機能の通知。"
     },
     "sessionMessage": {
       "undelivered": "{senders} からのメッセージを配信できませんでした。",
@@ -772,37 +767,10 @@
         "link": "OpenCode v2 に移行"
       }
     },
-    "pi": {
-      "environment": {
-        "name": "Pi 環境変数",
-        "desc": "Pi にのみ渡す環境変数。"
-      }
-    },
     "grok": {
       "environment": {
         "name": "Grok Build 環境変数",
         "desc": "Grok Build にのみ渡す環境変数。カスタムモデルのシークレットはこのプロバイダーのスコープ内に留まり、ネイティブ設定からは env_key で参照されます。"
-      }
-    },
-    "deepseek": {
-      "installation": {
-        "desc": "自動検出は dsh を優先し、次に macOS または Windows の Desktop を探します。両方がインストールされている場合、Desktop の .app パスまたは Windows のインストールフォルダーを入力すると選択できます。最初に Desktop を開いて初期設定を完了してください。",
-        "desktop": "ネイティブの Desktop プロファイルを使用します。",
-        "web": "ネイティブの Web プロファイルを使用します。"
-      },
-      "preset": "プリセット",
-      "codeMode": {
-        "name": "コードモードを有効化",
-        "desc": "既存の会話を含め、各会話の次のターンから適用されます。直接ツールに加えてネイティブの run_code を追加します。"
-      },
-      "presetPlugins": {
-        "name": "追加のプリセットプラグイン",
-        "desc": "上級者向け。MakerPilot のチャットプリセットに追加するネイティブ dsh プラグイン行の YAML リスト（dsh の形式）です。各行には固有の \"id\" と \"name\" が必要です。MakerPilot 自身の行は置き換えられません。保存すると DeepSeek Harness が再起動し、実行中のターンは停止します。プランモードなど、MakerPilot に UI がないプラグインは動作しない場合があります。"
-      },
-      "presetPreview": "プリセットのプレビュー",
-      "environment": {
-        "name": "DeepSeek Harness 環境変数",
-        "desc": "DeepSeek Harness にのみ渡される環境変数。選択したネイティブの Web または Desktop プロファイル、認証情報、モデル、MCP サーバーを使用します。"
       }
     },
     "skills": {
@@ -811,7 +779,7 @@
         "shared": "その他のプロバイダー"
       },
       "claudeHelp": ".claude/skills/ の Claude Code スキルと .claude/commands/ のコマンド。",
-      "sharedHelp": "Codex、OpenCode、Pi、Grok Build、DeepSeek Harness 用の .agents/skills/ にある共有スキル。",
+      "sharedHelp": "Codex、OpenCode、Grok Build 用の .agents/skills/ にある共有スキル。",
       "status": {
         "error": "スキルフォルダーを読み取れませんでした: {message}"
       },
@@ -840,7 +808,7 @@
       "droppedFrontmatterWarning": "保存すると名前と説明だけが残ります。次のキーは削除され、プロバイダーの動作が変わる可能性があります: {keys}",
       "hidden": {
         "name": "非表示のコマンドとスキル",
-        "desc": "すべてのプロバイダーのコマンドメニューからコマンドとスキルを非表示にします。先頭のスラッシュを付けずに正確な名前を 1 行に 1 つずつ入力してください(Pi のスキルは skill:名前)。",
+        "desc": "すべてのプロバイダーのコマンドメニューからコマンドとスキルを非表示にします。先頭のスラッシュを付けずに正確な名前を 1 行に 1 つずつ入力してください。",
         "placeholder": "commit\ncompact\nskill:review"
       },
       "sync": {

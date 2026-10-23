@@ -170,7 +170,7 @@ describe('Toolbar popover styles', () => {
     }).toEqual({ buttonReasoning: 'var(--text-muted)', buttonFastMode: 'var(--text-normal)' });
   });
 
-  it.each(['claude', 'codex', 'opencode', 'pi', 'grok', 'deepseek'])(
+  it.each(['claude', 'codex', 'opencode', 'grok'])(
     'gives a %s model row its own brand colour for its icon when providers share one list',
     (provider) => {
       renderToolbar();
@@ -184,23 +184,6 @@ describe('Toolbar popover styles', () => {
       expect(aliases).toEqual([`var(--claudian-brand-${provider})`]);
     },
   );
-
-  it('keeps the DeepSeek brand colour on its logo and gives its other accents neutral text colour', () => {
-    renderToolbar();
-    const sheet = document.head.querySelector('style')!.sheet!;
-    const rule = Array.from(sheet.cssRules)
-      .filter((candidate): candidate is CSSStyleRule => candidate instanceof CSSStyleRule)
-      .find(candidate => candidate.selectorText.includes('.claudian-container[data-provider="deepseek"]'))!;
-    expect({
-      logo: rule.style.getPropertyValue('--claudian-provider-logo').trim(),
-      accent: rule.style.getPropertyValue('--claudian-brand').trim(),
-      accentRgb: rule.style.getPropertyValue('--claudian-brand-rgb').trim(),
-    }).toEqual({
-      logo: 'var(--claudian-brand-deepseek)',
-      accent: 'var(--claudian-brand-neutral)',
-      accentRgb: 'var(--claudian-brand-neutral-rgb)',
-    });
-  });
 
   it('warns about the unrestricted permission mode through its icon only', () => {
     const toolbar = renderToolbar();

@@ -38,14 +38,14 @@ describe('inline-edit.css', () => {
   });
 
   it('colours the model chip logo for the provider running the edit', () => {
-    const composer = mountComposer('deepseek');
+    const composer = mountComposer('grok');
 
     expect(window.getComputedStyle(composer).getPropertyValue('--claudian-provider-logo').trim())
-      .toBe('var(--claudian-brand-deepseek)');
+      .toBe('var(--claudian-brand-grok)');
   });
 
   it('floats the model menu fixed above its chip, outside the clipped editor, in the provider colours', () => {
-    document.body.innerHTML = '<div class="claudian-inline-menu-layer" data-provider="deepseek">'
+    document.body.innerHTML = '<div class="claudian-inline-menu-layer" data-provider="grok">'
       + '<div class="claudian-toolbar-popover claudian-toolbar-popover--floating"></div></div>';
     const menu = window.getComputedStyle(document.querySelector('.claudian-toolbar-popover')!);
     // jsdom does not inherit custom properties, so the layer the menu inherits from is read directly.
@@ -55,7 +55,7 @@ describe('inline-edit.css', () => {
     expect(menu.position).toBe('fixed');
     expect(menu.top).toBe('auto');
     expect(menu.bottom).toBe('var(--claudian-toolbar-popover-bottom)');
-    expect(layer.getPropertyValue('--claudian-provider-logo').trim()).toBe('var(--claudian-brand-deepseek)');
+    expect(layer.getPropertyValue('--claudian-provider-logo').trim()).toBe('var(--claudian-brand-grok)');
   });
 
   it('keeps the review gutter bars inside the widget box, which Obsidian clips', () => {

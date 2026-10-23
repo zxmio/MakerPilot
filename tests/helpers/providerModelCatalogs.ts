@@ -2,10 +2,8 @@ import { TEST_CODEX_CATALOG } from '@test/helpers/codexModels';
 
 import { getClaudeProviderSettings, updateClaudeProviderSettings } from '@/providers/claude/settings';
 import { getCodexProviderSettings, updateCodexProviderSettings } from '@/providers/codex/settings';
-import { getDeepSeekProviderSettings, updateDeepSeekProviderSettings } from '@/providers/deepseek/settings';
 import { getGrokProviderSettings, updateCurrentGrokCatalog, updateGrokProviderSettings } from '@/providers/grok/settings';
 import { getOpencodeProviderSettings, updateOpencodeProviderSettings } from '@/providers/opencode/settings';
-import { getPiProviderSettings, updatePiProviderSettings } from '@/providers/pi/settings';
 export const modelCatalogCases = [
   {
     id: 'claude' as const, selected: 'sonnet',
@@ -46,25 +44,5 @@ export const modelCatalogCases = [
       ] });
     },
     read: (settings: Record<string, unknown>) => getOpencodeProviderSettings(settings).discoveredModels,
-  },
-  {
-    id: 'pi' as const, selected: 'pi:anthropic/selected',
-    populate(settings: Record<string, unknown>) {
-      updatePiProviderSettings(settings, { enabled: true, visibleModels: ['pi:anthropic/selected'], discoveredModels: [
-        { encodedId: 'pi:anthropic/selected', id: 'selected', provider: 'anthropic', label: 'Selected label', input: ['text'], reasoning: true, thinkingLevels: ['off', 'high'] },
-        { encodedId: 'pi:anthropic/unselected-catalog-entry', id: 'unselected-catalog-entry', provider: 'anthropic', label: 'Unselected', input: ['text'], reasoning: false, thinkingLevels: ['off'] },
-      ] });
-    },
-    read: (settings: Record<string, unknown>) => getPiProviderSettings(settings).discoveredModels,
-  },
-  {
-    id: 'deepseek' as const, selected: 'deepseek:native/selected',
-    populate(settings: Record<string, unknown>) {
-      updateDeepSeekProviderSettings(settings, { enabled: true, visibleModels: ['deepseek:native/selected'], discoveredModels: [
-        { encodedId: 'deepseek:native/selected', id: 'selected', provider: 'native', label: 'Selected label', reasoning: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }] },
-        { encodedId: 'deepseek:native/unselected-catalog-entry', id: 'unselected-catalog-entry', provider: 'native', label: 'Unselected', reasoning: [] },
-      ] });
-    },
-    read: (settings: Record<string, unknown>) => getDeepSeekProviderSettings(settings).discoveredModels,
   },
 ];
