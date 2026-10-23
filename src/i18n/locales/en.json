@@ -767,19 +767,13 @@
         "link": "Migrate to OpenCode v2"
       }
     },
-    "grok": {
-      "environment": {
-        "name": "Grok Build environment variables",
-        "desc": "Environment variables passed only to Grok Build. Custom-model secrets stay in this provider scope and are referenced from native config by env_key."
-      }
-    },
     "skills": {
       "subTabs": {
         "claude": "Claude Code",
         "shared": "Other providers"
       },
       "claudeHelp": "Claude Code skills in .claude/skills/ and commands in .claude/commands/.",
-      "sharedHelp": "Shared skills in .agents/skills/ for Codex, OpenCode and Grok Build.",
+      "sharedHelp": "Shared skills in .agents/skills/ for Codex and OpenCode.",
       "status": {
         "error": "Could not read the skill folders: {message}"
       },

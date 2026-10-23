@@ -42,7 +42,7 @@ describe('ClaudianSettingTab model option updates', () => {
     await (tab as any).restartServiceForPromptChange();
 
     expect(runProviderExecutionTransition).toHaveBeenCalledWith(
-      expect.arrayContaining(['claude', 'codex', 'grok', 'opencode']),
+      expect.arrayContaining(['claude', 'codex', 'opencode']),
       expect.any(Function),
     );
   });

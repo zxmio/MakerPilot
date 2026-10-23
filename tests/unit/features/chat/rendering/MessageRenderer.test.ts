@@ -47,7 +47,7 @@ function createMockComponent() {
   return new Component();
 }
 
-function mockCapabilities(providerId: 'claude' | 'codex' | 'grok' = 'claude') {
+function mockCapabilities(providerId: 'claude' | 'codex' = 'claude') {
   return () => ({
     providerId,
     supportsEphemeralSessions: false,
@@ -62,7 +62,7 @@ function mockCapabilities(providerId: 'claude' | 'codex' | 'grok' = 'claude') {
 
 function createRenderer(
   messagesEl?: any,
-  providerId: 'claude' | 'codex' | 'grok' = 'claude',
+  providerId: 'claude' | 'codex' = 'claude',
   settings: Record<string, unknown> = {},
 ) {
   const el = messagesEl ?? createMockEl();
@@ -1293,134 +1293,6 @@ describe('MessageRenderer', () => {
           status: 'completed',
           result: 'Patched utils.ts and verified imports.',
         })
-      );
-    });
-
-    it('renders a stored Grok background task with the async subagent renderer', () => {
-      const messagesEl = createMockEl();
-      const { renderer } = createRenderer(messagesEl, 'grok');
-
-      const msg: ChatMessage = {
-        id: 'm-grok-subagent',
-        role: 'assistant',
-        content: '',
-        timestamp: Date.now(),
-        toolCalls: [
-          {
-            id: 'spawn-1',
-            name: 'spawn_subagent',
-            input: {
-              description: 'Inspect tools',
-              prompt: 'Inspect every mapping.',
-              run_in_background: true,
-              task_id: 'task-1',
-            },
-            status: 'completed',
-            result: 'Spawned task-1',
-          } as any,
-          {
-            id: 'output-1',
-            name: 'get_command_or_subagent_output',
-            input: { task_ids: ['task-1'] },
-            providerPayload: {
-              rawName: 'get_command_or_subagent_output',
-              rawOutput: {
-                Result: [{ output: 'All mappings verified.', status: 'completed', task_id: 'task-1' }],
-                type: 'task_output',
-              },
-            },
-            status: 'completed',
-            result: 'All mappings verified.',
-          } as any,
-        ],
-        contentBlocks: [{ type: 'tool_use', toolId: 'spawn-1' } as any],
-      };
-
-      renderer.renderStoredMessage(msg);
-
-      expect(renderStoredAsyncSubagent).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.objectContaining({
-          asyncStatus: 'completed',
-          description: 'Inspect tools',
-          mode: 'async',
-          result: 'All mappings verified.',
-          status: 'completed',
-        }),
-      );
-      expect(renderStoredSubagent).not.toHaveBeenCalled();
-      expect(renderStoredToolCall).not.toHaveBeenCalled();
-    });
-
-    it('renders Grok output calls that target background commands', () => {
-      const messagesEl = createMockEl();
-      const { renderer } = createRenderer(messagesEl, 'grok');
-      const outputToolCall = {
-        id: 'output-command',
-        name: 'get_command_or_subagent_output',
-        input: { task_id: 'command-1' },
-        status: 'completed',
-        result: 'Command finished.',
-      } as any;
-      const msg: ChatMessage = {
-        id: 'm-grok-command-output',
-        role: 'assistant',
-        content: '',
-        timestamp: Date.now(),
-        toolCalls: [outputToolCall],
-        contentBlocks: [{ type: 'tool_use', toolId: 'output-command' } as any],
-      };
-
-      renderer.renderStoredMessage(msg);
-
-      expect(renderStoredToolCall).toHaveBeenCalledWith(
-        expect.anything(),
-        outputToolCall,
-        expect.anything(),
-      );
-    });
-
-    it('renders stored Grok output calls with mixed command and subagent targets', () => {
-      const messagesEl = createMockEl();
-      const { renderer } = createRenderer(messagesEl, 'grok');
-      const outputToolCall = {
-        id: 'output-mixed',
-        name: 'get_command_or_subagent_output',
-        input: { task_ids: ['task-1', 'command-1'] },
-        status: 'completed',
-        result: 'Subagent and command finished.',
-      } as any;
-      const msg: ChatMessage = {
-        id: 'm-grok-mixed-output',
-        role: 'assistant',
-        content: '',
-        timestamp: Date.now(),
-        toolCalls: [
-          {
-            id: 'spawn-1',
-            name: 'spawn_subagent',
-            input: {
-              description: 'Inspect tools',
-              run_in_background: true,
-              task_id: 'task-1',
-            },
-            status: 'completed',
-            result: 'Spawned task-1',
-          } as any,
-          outputToolCall,
-        ],
-        contentBlocks: [
-          { type: 'tool_use', toolId: 'spawn-1' } as any,
-          { type: 'tool_use', toolId: 'output-mixed' } as any,
-        ],
-      };
-
-      renderer.renderStoredMessage(msg);
-
-      expect(renderStoredToolCall).toHaveBeenCalledWith(
-        expect.anything(),
-        outputToolCall,
-        expect.anything(),
       );
     });
   });

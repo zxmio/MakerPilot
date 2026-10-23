@@ -3,7 +3,6 @@ import { ProviderWorkspaceRegistry } from '../core/providers/ProviderWorkspaceRe
 import { antigravityProviderRegistration } from './antigravity/registration';
 import { claudeProviderRegistration } from './claude/registration';
 import { codexProviderRegistration } from './codex/registration';
-import { grokProviderRegistration } from './grok/registration';
 import { opencodeProviderRegistration } from './opencode/registration';
 
 let builtInProvidersRegistered = false;
@@ -11,7 +10,6 @@ let builtInProvidersRegistered = false;
 export const BUILT_IN_PROVIDER_MODULES = [
   claudeProviderRegistration,
   codexProviderRegistration,
-  grokProviderRegistration,
   opencodeProviderRegistration,
   antigravityProviderRegistration,
 ] as const;

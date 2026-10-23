@@ -27,15 +27,6 @@ import {
   getCodexProviderSettings,
   updateCodexProviderSettings,
 } from '@/providers/codex/settings';
-import { computeGrokEnvironmentHash } from '@/providers/grok/env/GrokSettingsReconciler';
-import { GrokCLIResolver } from '@/providers/grok/runtime/GrokCLIResolver';
-import { GrokModelCatalogCoordinator } from '@/providers/grok/runtime/GrokModelCatalogCoordinator';
-import { GrokModelDiscoveryService } from '@/providers/grok/runtime/GrokModelDiscoveryService';
-import {
-  getGrokProviderSettings,
-  updateCurrentGrokCatalog,
-  updateGrokProviderSettings,
-} from '@/providers/grok/settings';
 
 // Mock fs for ClaudianService
 jest.mock('fs');
@@ -1643,7 +1634,7 @@ describe('ClaudianPlugin', () => {
     it('holds the execution lifecycle transition across the environment settings commit', async () => {
       await plugin.onload();
       const events: string[] = [];
-      const unregister = plugin.executionLifecycleRegistry.registerTransitionHook('grok', {
+      const unregister = plugin.executionLifecycleRegistry.registerTransitionHook('codex', {
         beforeTransition: () => {
           events.push('before');
         },
@@ -1655,10 +1646,10 @@ describe('ClaudianPlugin', () => {
         events.push('write');
       });
 
-      await plugin.providerHost.applyEnvironmentVariables('provider:grok', 'GROK_PROFILE=new');
+      await plugin.providerHost.applyEnvironmentVariables('provider:codex', 'MAKERPILOT_PROFILE=new');
 
       expect(events).toEqual(['before', 'write', 'after']);
-      expect(plugin.providerHost.getEnvironmentVariablesForScope('provider:grok')).toBe('GROK_PROFILE=new');
+      expect(plugin.providerHost.getEnvironmentVariablesForScope('provider:codex')).toBe('MAKERPILOT_PROFILE=new');
       unregister();
     });
 
@@ -1703,57 +1694,19 @@ describe('ClaudianPlugin', () => {
 
     it('does not initialize a cold provider for transition-owner CLI resolution', async () => {
       await plugin.onload();
-      ProviderWorkspaceRegistry.setServices('grok', undefined);
+      ProviderWorkspaceRegistry.setServices('opencode', undefined);
       const initialize = jest.fn(async () => ({
         cliResolver: {
           reset: jest.fn(),
-          resolveFromSettings: jest.fn().mockReturnValue('/cold/grok'),
+          resolveFromSettings: jest.fn().mockReturnValue('/cold/opencode'),
         },
       }));
-      ProviderWorkspaceRegistry.register('grok', { initialize });
+      ProviderWorkspaceRegistry.register('opencode', { initialize });
 
-      await expect(plugin.providerHost.getResolvedProviderCliPath('grok', {
+      await expect(plugin.providerHost.getResolvedProviderCliPath('opencode', {
         providerTransitionOwner: true,
       })).rejects.toThrow('requires initialized workspace services');
       expect(initialize).not.toHaveBeenCalled();
-    });
-
-    it('refreshes an initialized Grok catalog through its owned CLI path while gated', async () => {
-      await plugin.onload();
-      updateGrokProviderSettings(plugin.settings, {
-        cliPath: process.execPath,
-        enabled: true,
-      });
-      const runner = {
-        run: jest.fn(async ({ args }: { args: string[] }) => (
-          args[0] === '--version'
-            ? { exitCode: 0, stdout: 'grok 1.0' }
-            : {
-              exitCode: 0,
-              stdout: 'Default model: grok-4.5\nAvailable models:\n  grok-4.5\n',
-            }
-        )),
-      };
-      const service = new GrokModelDiscoveryService(plugin.providerHost, {
-        runner,
-        probe: { discover: async () => { throw new Error('Method not found'); } },
-      });
-      const coordinator = new GrokModelCatalogCoordinator(plugin.providerHost, service);
-      const cliResolver = new GrokCLIResolver();
-      ProviderWorkspaceRegistry.setServices('grok', {
-        cliResolver,
-      });
-
-      const refresh = coordinator.refresh({
-        providerTransitionOwner: true,
-      });
-      let refreshed = false;
-      void refresh.then(() => { refreshed = true; });
-      await new Promise(resolve => setImmediate(resolve));
-      expect(refreshed).toBe(true);
-      expect(runner.run).toHaveBeenCalled();
-
-      await refresh;
     });
 
     it('computes an initialized Codex catalog fingerprint through owned CLI while gated', async () => {
@@ -1803,9 +1756,9 @@ describe('ClaudianPlugin', () => {
 
     it('recovers the committed environment before surfacing a post-commit publication failure', async () => {
       await plugin.onload();
-      updateGrokProviderSettings(plugin.settings, {
+      updateCodexProviderSettings(plugin.settings, {
         enabled: true,
-        environmentVariables: 'GROK_PROFILE=old',
+        environmentVariables: 'MAKERPILOT_PROFILE=old',
       });
       const publicationError = new Error('post-commit publication failed');
       const invalidateSpy = jest.spyOn(
@@ -1815,10 +1768,10 @@ describe('ClaudianPlugin', () => {
         throw publicationError;
       });
       const markStale = jest.fn();
-      const unregister = plugin.executionLifecycleRegistry.registerTransitionHook('grok', {
+      const unregister = plugin.executionLifecycleRegistry.registerTransitionHook('codex', {
         beforeTransition: () => markStale(),
       });
-      ProviderWorkspaceRegistry.setServices('grok', {
+      ProviderWorkspaceRegistry.setServices('codex', {
         modelCatalog: { markStale } as any,
       });
       const invalidateProviderCommandCaches = jest.fn();
@@ -1828,30 +1781,30 @@ describe('ClaudianPlugin', () => {
         refreshModelSelector,
       } as any]);
       const initialGeneration = plugin.executionLifecycleRegistry
-        .getProviderGeneration('grok');
+        .getProviderGeneration('codex');
 
       try {
         const firstError = await plugin.providerHost.applyEnvironmentVariables(
-          'provider:grok',
-          'GROK_PROFILE=committed',
+          'provider:codex',
+          'MAKERPILOT_PROFILE=committed',
         ).catch(error => error);
 
-        expect(plugin.providerHost.getEnvironmentVariablesForScope('provider:grok'))
-          .toBe('GROK_PROFILE=committed');
+        expect(plugin.providerHost.getEnvironmentVariablesForScope('provider:codex'))
+          .toBe('MAKERPILOT_PROFILE=committed');
         expect(markStale).toHaveBeenCalledTimes(1);
         expect(markStale).toHaveBeenCalledWith();
-        expect(invalidateProviderCommandCaches).toHaveBeenCalledWith(['grok']);
+        expect(invalidateProviderCommandCaches).toHaveBeenCalledWith(['codex']);
         expect(refreshModelSelector).toHaveBeenCalledTimes(1);
-        expect(plugin.executionLifecycleRegistry.getProviderGeneration('grok'))
+        expect(plugin.executionLifecycleRegistry.getProviderGeneration('codex'))
           .toBe(initialGeneration + 1);
         expect(invalidateSpy).toHaveBeenCalledTimes(1);
         expect(firstError).toBe(publicationError);
 
-        await plugin.providerHost.applyEnvironmentVariables('provider:grok', 'GROK_PROFILE=next');
+        await plugin.providerHost.applyEnvironmentVariables('provider:codex', 'MAKERPILOT_PROFILE=next');
 
-        expect(plugin.providerHost.getEnvironmentVariablesForScope('provider:grok')).toBe('GROK_PROFILE=next');
+        expect(plugin.providerHost.getEnvironmentVariablesForScope('provider:codex')).toBe('MAKERPILOT_PROFILE=next');
         expect(markStale).toHaveBeenCalledTimes(2);
-        expect(plugin.executionLifecycleRegistry.getProviderGeneration('grok'))
+        expect(plugin.executionLifecycleRegistry.getProviderGeneration('codex'))
           .toBe(initialGeneration + 2);
         expect(invalidateSpy).toHaveBeenCalledTimes(2);
       } finally {
@@ -1975,58 +1928,51 @@ describe('ClaudianPlugin', () => {
       }
     });
 
-    it('restores the committed Grok context before releasing a failed settings transition', async () => {
+    it('restores the committed provider context before releasing a failed settings transition', async () => {
       await plugin.onload();
-      updateGrokProviderSettings(plugin.settings, {
+      updateCodexProviderSettings(plugin.settings, {
         enabled: true,
-        environmentVariables: 'GROK_PROFILE=old',
-      });
-      updateCurrentGrokCatalog(plugin.settings, {
-        defaultModelId: 'old-model',
-        fingerprint: 'old-catalog',
-        models: [{
+        discoveredModels: [{
+          defaultReasoningEffort: 'medium',
+          defaultServiceTier: null,
+          description: 'Old model',
           displayName: 'Old model',
-          rawId: 'old-model',
-          reasoningEfforts: [],
-          supportsReasoning: false,
+          inputModalities: ['text'],
+          isDefault: true,
+          model: 'old-model',
+          serviceTiers: [],
+          supportedReasoningEfforts: [],
         }],
-        refreshedAt: 1,
       });
-      updateGrokProviderSettings(plugin.settings, {
-        environmentHash: computeGrokEnvironmentHash(plugin.settings),
-      });
-      const committed = structuredClone(getGrokProviderSettings(plugin.settings));
-      let contextAtRelease: ReturnType<typeof getGrokProviderSettings> | null = null;
-      const unregister = plugin.executionLifecycleRegistry.registerTransitionHook('grok', {
+      // Establishes the committed fingerprints the failed transition must restore.
+      await plugin.providerHost.applyEnvironmentVariables('provider:codex', 'OPENAI_MODEL=old-model');
+      const committed = structuredClone(getCodexProviderSettings(plugin.settings));
+      let contextAtRelease: ReturnType<typeof getCodexProviderSettings> | null = null;
+      const unregister = plugin.executionLifecycleRegistry.registerTransitionHook('codex', {
         afterTransition() {
-          contextAtRelease = structuredClone(getGrokProviderSettings(plugin.settings));
+          contextAtRelease = structuredClone(getCodexProviderSettings(plugin.settings));
         },
       });
       const writeError = new Error('settings write failed');
+      mockApp.vault.adapter.write.mockClear();
       mockApp.vault.adapter.write.mockRejectedValueOnce(writeError);
 
       await expect(plugin.providerHost.applyEnvironmentVariables(
-        'provider:grok',
-        'GROK_PROFILE=new',
+        'provider:codex',
+        'OPENAI_MODEL=new-model',
       )).rejects.toBe(writeError);
 
       expect(mockApp.vault.adapter.write).toHaveBeenCalledTimes(1);
       expect(contextAtRelease).toEqual(committed);
-      expect(getGrokProviderSettings(plugin.settings)).toEqual(committed);
-      expect(plugin.providerHost.getEnvironmentVariablesForScope('provider:grok')).toBe('GROK_PROFILE=old');
-      expect(getGrokProviderSettings(plugin.settings).currentCatalog).toEqual(
-        committed.currentCatalog,
-      );
+      expect(getCodexProviderSettings(plugin.settings)).toEqual(committed);
+      expect(plugin.providerHost.getEnvironmentVariablesForScope('provider:codex')).toBe('OPENAI_MODEL=old-model');
 
-      expect(plugin.providerHost.getEnvironmentVariablesForScope('provider:grok')).toBe('GROK_PROFILE=old');
-
-      await plugin.providerHost.applyEnvironmentVariables('provider:grok', 'GROK_PROFILE=new');
+      await plugin.providerHost.applyEnvironmentVariables('provider:codex', 'OPENAI_MODEL=new-model');
 
       expect(mockApp.vault.adapter.write).toHaveBeenCalledTimes(2);
-      expect(plugin.providerHost.getEnvironmentVariablesForScope('provider:grok')).toBe('GROK_PROFILE=new');
-      expect(getGrokProviderSettings(plugin.settings).environmentHash)
+      expect(plugin.providerHost.getEnvironmentVariablesForScope('provider:codex')).toBe('OPENAI_MODEL=new-model');
+      expect(getCodexProviderSettings(plugin.settings).environmentHash)
         .not.toBe(committed.environmentHash);
-      expect(getGrokProviderSettings(plugin.settings).currentCatalog?.models[0].rawId).toBe('old-model');
       unregister();
     });
 
@@ -2433,10 +2379,10 @@ describe('ClaudianPlugin', () => {
       expect(getTabManager).not.toHaveBeenCalled();
     });
 
-    it('does not touch an initialized blank Grok tab during an environment transition', async () => {
+    it('does not touch an initialized blank tab during an environment transition', async () => {
       await plugin.onload();
       const initialGeneration = plugin.executionLifecycleRegistry
-        .getProviderGeneration('grok');
+        .getProviderGeneration('codex');
 
       const mockView = {
         getTabManager: jest.fn(),
@@ -2446,20 +2392,20 @@ describe('ClaudianPlugin', () => {
       jest.spyOn(viewsOf(plugin), 'getAllViews').mockReturnValue([mockView as any]);
 
       await plugin.providerHost.applyEnvironmentVariables(
-        'provider:grok',
-        'GROK_PROFILE=first-turn-reload',
+        'provider:codex',
+        'MAKERPILOT_PROFILE=first-turn-reload',
       );
 
-      expect(plugin.executionLifecycleRegistry.getProviderGeneration('grok'))
+      expect(plugin.executionLifecycleRegistry.getProviderGeneration('codex'))
         .toBe(initialGeneration + 1);
       expect(mockView.getTabManager).not.toHaveBeenCalled();
     });
 
-    it('does not coordinate environment changes through open Grok tabs', async () => {
+    it('does not coordinate environment changes through open provider tabs', async () => {
       await plugin.onload();
-      const conversation = await chatHostOf(plugin).createConversation({ providerId: 'grok' });
+      const conversation = await chatHostOf(plugin).createConversation({ providerId: 'codex' });
       const initialGeneration = plugin.executionLifecycleRegistry
-        .getProviderGeneration('grok');
+        .getProviderGeneration('codex');
       const mockView = {
         getTabManager: jest.fn(),
         invalidateProviderCommandCaches: jest.fn(),
@@ -2468,11 +2414,11 @@ describe('ClaudianPlugin', () => {
       jest.spyOn(viewsOf(plugin), 'getAllViews').mockReturnValue([mockView as any]);
 
       await plugin.providerHost.applyEnvironmentVariables(
-        'provider:grok',
-        'GROK_PROFILE=streaming-first-turn',
+        'provider:codex',
+        'MAKERPILOT_PROFILE=streaming-first-turn',
       );
 
-      expect(plugin.executionLifecycleRegistry.getProviderGeneration('grok'))
+      expect(plugin.executionLifecycleRegistry.getProviderGeneration('codex'))
         .toBe(initialGeneration + 1);
       expect(mockView.getTabManager).not.toHaveBeenCalled();
       expect(chatHostOf(plugin).getConversationSync(conversation.id)?.sessionId).toBeNull();
@@ -2576,34 +2522,35 @@ describe('ClaudianPlugin', () => {
       expect(invalidationWrites).toHaveLength(1);
     });
 
-    it('advances the Grok fingerprint while preserving reload-policy sessions', async () => {
+    it('advances the runtime fingerprint while preserving reload-policy sessions', async () => {
       await plugin.onload();
       const conversation = await chatHostOf(plugin).createConversation({
-        providerId: 'grok',
-        sessionId: 'grok-session-id',
+        providerId: 'codex',
+        sessionId: 'codex-thread-id',
       });
       await chatHostOf(plugin).updateConversation(conversation.id, {
-        providerState: { sessionDirectory: '/tmp/grok/session-id' },
+        providerState: { threadId: 'codex-thread-id', sessionFilePath: '/tmp/codex/thread.jsonl' },
       });
       const hostnameKey = getHostnameKey();
+      const before = getCodexProviderSettings(plugin.settings).environmentHash;
 
-      await plugin.providerHost.applyProviderRuntimeSettings(['grok'], (settings) => {
-        updateGrokProviderSettings(settings, {
-          cliPathsByHost: { [hostnameKey]: '/custom/grok' },
+      // A CLI path only changes how the process launches, so thread bindings survive.
+      await plugin.providerHost.applyProviderRuntimeSettings(['codex'], (settings) => {
+        updateCodexProviderSettings(settings, {
+          cliPathsByHost: { [hostnameKey]: '/custom/codex' },
           enabled: true,
         });
       });
 
-      const grokSettings = getGrokProviderSettings(plugin.settings);
-      expect(grokSettings.environmentHash).toBe(computeGrokEnvironmentHash(plugin.settings));
+      expect(getCodexProviderSettings(plugin.settings).environmentHash).not.toBe(before);
       expect(chatHostOf(plugin).getConversationSync(conversation.id)).toEqual(expect.objectContaining({
-        sessionId: 'grok-session-id',
-        providerState: { sessionDirectory: '/tmp/grok/session-id' },
+        sessionId: 'codex-thread-id',
+        providerState: { threadId: 'codex-thread-id', sessionFilePath: '/tmp/codex/thread.jsonl' },
       }));
       expect(ProviderSettingsCoordinator.reconcileProviders(
         plugin.settings,
         [conversation],
-        ['grok'],
+        ['codex'],
       ).changed).toBe(false);
     });
 

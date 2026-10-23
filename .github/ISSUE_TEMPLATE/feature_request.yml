@@ -42,7 +42,6 @@ body:
         - Not provider-specific
         - Claude
         - Codex
-        - Grok
         - OpenCode
         - Other or new provider
     validations:

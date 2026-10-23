@@ -14,7 +14,7 @@ HTMLElement.prototype.setText = function (text) { this.textContent = String(text
 HTMLElement.prototype.empty = function () { this.replaceChildren(); };
 HTMLElement.prototype.addClass = function (...classes) { this.classList.add(...classes); };
 
-const providers: ProviderId[] = ['claude', 'codex', 'grok', 'opencode'];
+const providers: ProviderId[] = ['claude', 'codex', 'opencode'];
 const timestamp = 1786528800000;
 
 function createRenderer(providerId: ProviderId, enabled = true) {

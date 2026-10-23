@@ -128,8 +128,8 @@ const strictObsidianRules = {
   'obsidianmd/ui/sentence-case': [
     obsidianRuleSeverity,
     {
-      ignoreWords: ['MakerPilot', 'Claudian', 'Codex', 'Grok', 'OpenCode', 'WSL'],
-      brands: [...DEFAULT_BRANDS, 'MakerPilot', 'Claude Code', 'Claudian', 'Codex', 'Grok Build', 'OpenCode'],
+      ignoreWords: ['MakerPilot', 'Claudian', 'Codex', 'OpenCode', 'WSL'],
+      brands: [...DEFAULT_BRANDS, 'MakerPilot', 'Claude Code', 'Claudian', 'Codex', 'OpenCode'],
       acronyms: [...DEFAULT_ACRONYMS, 'TOML', 'WSL'],
       ignoreRegex: ['\\.(?:claude|codex|opencode)/'],
       enforceCamelCaseLower: true,

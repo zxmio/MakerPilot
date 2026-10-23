@@ -28,7 +28,6 @@ import { createTabRuntime } from '@/features/chat/tabs/TabRuntimeFactory';
 import type { AssembledTabRuntime } from '@/features/chat/tabs/types';
 import { setLocale } from '@/i18n/i18n';
 import { getCodexProviderSettings, updateCodexProviderSettings } from '@/providers/codex/settings';
-import { updateCurrentGrokCatalog } from '@/providers/grok/settings';
 import { VaultMentionDataProvider } from '@/shared/mention/VaultMentionDataProvider';
 
 const originalResizeObserver = globalThis.ResizeObserver;
@@ -57,12 +56,6 @@ function createSettings({ id, populate }: typeof modelCatalogCases[number], adve
   if (id === 'opencode') config.thinkingOptionsByModel = {
     'anthropic/selected': [{ value: 'default', label: 'Default' }, ...levels.map(value => ({ value, label: formatReasoningValueLabel(value) }))],
   };
-  if (id === 'grok') updateCurrentGrokCatalog(settings, {
-    defaultModelId: 'selected', fingerprint: 'test', refreshedAt: 10,
-    models: [{ rawId: 'selected', displayName: 'Selected label', reasoningMetadataResolved: true,
-      defaultReasoningEffort: 'medium', supportsReasoning: true,
-      reasoningEfforts: levels.map(value => ({ value, label: formatReasoningValueLabel(value) })) }],
-  });
   settings.savedProviderModel = { [id]: 'old-model' };
   settings.savedProviderEffort = { [id]: id === 'opencode' ? 'low' : 'high' };
   if (id === 'opencode') config.preferredThinkingByModel = { 'anthropic/selected': 'high' };

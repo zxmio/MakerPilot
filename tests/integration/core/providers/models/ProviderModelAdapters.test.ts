@@ -8,17 +8,14 @@ import { assertClaudeModelAvailable } from '@/providers/claude/runtime/ClaudeMod
 import { createClaudeModels } from '@/providers/claude/runtime/ClaudeModels';
 import { assertCodexModelAvailable } from '@/providers/codex/runtime/CodexModelAvailability';
 import { createCodexModels } from '@/providers/codex/runtime/CodexModels';
-import { assertGrokModelAvailable } from '@/providers/grok/runtime/GrokModelAvailability';
-import { createGrokModels } from '@/providers/grok/runtime/GrokModels';
 import { assertOpencodeModelAvailable } from '@/providers/opencode/runtime/OpencodeModelAvailability';
 import { createOpencodeModels } from '@/providers/opencode/runtime/OpencodeModels';
 
-const assertions = { claude: assertClaudeModelAvailable, codex: assertCodexModelAvailable, grok: assertGrokModelAvailable, opencode: assertOpencodeModelAvailable };
+const assertions = { claude: assertClaudeModelAvailable, codex: assertCodexModelAvailable, opencode: assertOpencodeModelAvailable };
 
 const browseOrders = {
   claude: ['sonnet', 'unselected-catalog-entry'],
   codex: ['gpt-5.5', 'unselected-catalog-entry'],
-  grok: ['selected', 'unselected-catalog-entry'],
   opencode: ['unselected-catalog-entry', 'anthropic/selected'],
 };
 
@@ -33,7 +30,6 @@ it.each(modelCatalogCases)('$id keeps native selection, aliases and metadata beh
   const factories: Record<string, () => ProviderModelCatalog> = {
     claude: () => createClaudeModels(host, discovery),
     codex: () => createCodexModels(host, { refresh: discovery }),
-    grok: () => createGrokModels(host, { refresh: discovery }),
     opencode: () => createOpencodeModels(host, { discoverModels: discovery, warmModelsMetadata }),
   };
   const catalog = factories[id]();

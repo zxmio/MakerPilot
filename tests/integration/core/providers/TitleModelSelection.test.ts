@@ -9,11 +9,10 @@ import { ProviderRegistry } from '@/core/providers/ProviderRegistry';
 import { assertClaudeModelAvailable } from '@/providers/claude/runtime/ClaudeModelAvailability';
 import { updateClaudeProviderSettings } from '@/providers/claude/settings';
 import { assertCodexModelAvailable } from '@/providers/codex/runtime/CodexModelAvailability';
-import { assertGrokModelAvailable } from '@/providers/grok/runtime/GrokModelAvailability';
 import { assertOpencodeModelAvailable } from '@/providers/opencode/runtime/OpencodeModelAvailability';
 
 const executionGuards = {
-  claude: assertClaudeModelAvailable, codex: assertCodexModelAvailable, grok: assertGrokModelAvailable,
+  claude: assertClaudeModelAvailable, codex: assertCodexModelAvailable,
   opencode: assertOpencodeModelAvailable,
 };
 
@@ -22,7 +21,6 @@ const titleCases = modelCatalogCases.map(provider => ({
   forms: {
     claude: ['sonnet', 'claude-code/sonnet'],
     codex: ['gpt-5.5', 'openai-codex/gpt-5.5'],
-    grok: ['selected', 'grok/selected'],
     opencode: ['anthropic/selected', 'opencode:anthropic/selected'],
   }[provider.id],
 }));

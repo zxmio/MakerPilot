@@ -16,12 +16,11 @@ import { getClaudeModelOptions, getClaudeSupportedEffortLevels } from '@/provide
 import { createClaudeModels, discoverClaudeModels } from '@/providers/claude/runtime/ClaudeModels';
 import { updateClaudeProviderSettings } from '@/providers/claude/settings';
 import { updateCodexProviderSettings } from '@/providers/codex/settings';
-import { updateCurrentGrokCatalog, updateGrokProviderSettings } from '@/providers/grok/settings';
 import { updateOpencodeProviderSettings } from '@/providers/opencode/settings';
 
 const update = {
   claude: updateClaudeProviderSettings, codex: updateCodexProviderSettings,
-  grok: updateGrokProviderSettings, opencode: updateOpencodeProviderSettings,
+  opencode: updateOpencodeProviderSettings,
 };
 
 function makeHost() {
@@ -150,12 +149,7 @@ it.each(cases.flatMap(entry => [false, true].map(deselectDuringQuery => ({ ...en
   if (id === 'opencode') complete.providerConfigs.opencode!.thinkingOptionsByModel = {
     [selectedIds[0]]: [{ value: 'high', label: 'High' }],
   };
-  if (id === 'grok') {
-    updateCurrentGrokCatalog(complete, { defaultModelId: selectedIds[0], fingerprint: 'test', refreshedAt: 1,
-      models: [{ rawId: selectedIds[0], displayName: 'Selected', reasoningMetadataResolved: true,
-        supportsReasoning: true, reasoningEfforts: [{ value: 'high', label: 'High' }] }] });
-    updateCurrentGrokCatalog(host.settings, { defaultModelId: selectedIds[0], fingerprint: 'old', refreshedAt: 0, models: [] });
-  } else config.discoveredModels = [];
+  config.discoveredModels = [];
   const discover = jest.fn(async () => {
     await host.mutateSettings(settings => {
       if (deselectDuringQuery) update[id](settings, { visibleModels: [] });
@@ -240,12 +234,11 @@ it.each(cases)('$id detects a selected model missing from the catalog despite re
   const config = host.settings.providerConfigs[id]!;
   const selected = (config.visibleModels as string[])[0];
   if (id === 'opencode') config.thinkingOptionsByModel = { [selected]: [] };
-  if (id === 'grok') updateCurrentGrokCatalog(host.settings, { defaultModelId: selected, fingerprint: 'native', refreshedAt: 1, models: [] });
-  else config.discoveredModels = [];
+  config.discoveredModels = [];
   expect(ProviderRegistry.getSettingsStorageAdapter(id).needsReasoningMetadata!(host.settings)).toBe(true);
 });
 
-it.each(['claude', 'grok', 'opencode'] as const)('%s retains confirmed non-reasoning metadata without querying on every reload', async id => {
+it.each(['claude', 'opencode'] as const)('%s retains confirmed non-reasoning metadata without querying on every reload', async id => {
   const { host, storage } = makeHost();
   cases.find(entry => entry.id === id)!.populate(host.settings);
   const config = host.settings.providerConfigs[id]!;
@@ -254,10 +247,6 @@ it.each(['claude', 'grok', 'opencode'] as const)('%s retains confirmed non-reaso
     supportedEffortLevels: [], reasoningMetadataResolved: true,
   });
   if (id === 'opencode') config.thinkingOptionsByModel = { [selected]: [] };
-  if (id === 'grok') updateCurrentGrokCatalog(host.settings, {
-    defaultModelId: selected, fingerprint: 'native', refreshedAt: 1,
-    models: [{ rawId: selected, displayName: selected, reasoningEfforts: [], supportsReasoning: false, reasoningMetadataResolved: true }],
-  });
   await storage.save(host.settings);
   const restored = await storage.load();
   expect(ProviderRegistry.getSettingsStorageAdapter(id).needsReasoningMetadata!(restored)).toBe(false);

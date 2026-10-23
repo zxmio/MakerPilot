@@ -767,19 +767,13 @@
         "link": "Перейти на OpenCode v2"
       }
     },
-    "grok": {
-      "environment": {
-        "name": "Переменные окружения Grok Build",
-        "desc": "Переменные окружения, передаваемые только в Grok Build. Секреты пользовательских моделей остаются в области этого провайдера, а нативная конфигурация ссылается на них через env_key."
-      }
-    },
     "skills": {
       "subTabs": {
         "claude": "Claude Code",
         "shared": "Другие провайдеры"
       },
       "claudeHelp": "Навыки Claude Code в .claude/skills/ и команды в .claude/commands/.",
-      "sharedHelp": "Общие навыки в .agents/skills/ для Codex, OpenCode и Grok Build.",
+      "sharedHelp": "Общие навыки в .agents/skills/ для Codex и OpenCode.",
       "status": {
         "error": "Не удалось прочитать папки навыков: {message}"
       },

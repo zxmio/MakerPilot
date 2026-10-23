@@ -3,7 +3,6 @@ import '@/providers';
 
 import { useClaudeSessionFiles } from '@test/helpers/providers/claudeHistory';
 import { parseCodexSessionContent } from '@test/helpers/providers/codex/parseCodexSessionContent';
-import { parseGrokHistoryContent } from '@test/helpers/providers/grokHistory';
 import { testDate, testTime } from '@test/helpers/testClock';
 import { within } from '@testing-library/dom';
 import { Component, MarkdownRenderer } from 'obsidian';
@@ -26,7 +25,7 @@ beforeEach(() => {
   });
 });
 
-it.each(['claude', 'codex', 'opencode', 'grok'] as const)('hides snapshot XML after %s native history reload', async provider => {
+it.each(['claude', 'codex', 'opencode'] as const)('hides snapshot XML after %s native history reload', async provider => {
   let messages: ChatMessage[];
   switch (provider) {
     case 'claude':
@@ -38,9 +37,6 @@ it.each(['claude', 'codex', 'opencode', 'grok'] as const)('hides snapshot XML af
       break;
     case 'opencode':
       messages = mapOpencodeMessages([{ info: { id: 'u', role: 'user', time: { created: testDate().getTime() } }, parts: [{ id: 'p', type: 'text', text: prompt }] }]);
-      break;
-    case 'grok':
-      messages = parseGrokHistoryContent(JSON.stringify({ method: 'session/update', timestamp: testDate().getTime() / 1000, params: { sessionId: 's', update: { sessionUpdate: 'user_message_chunk', messageId: 'u', content: { type: 'text', text: prompt }, _meta: { promptIndex: 0 } } } }) + '\n' + JSON.stringify({ method: 'session/update', params: { sessionId: 's', update: { sessionUpdate: 'turn_completed', stop_reason: 'end_turn' } } }), 's').messages.filter(message => message.role === 'user');
       break;
   }
   expect(messages).toHaveLength(1);

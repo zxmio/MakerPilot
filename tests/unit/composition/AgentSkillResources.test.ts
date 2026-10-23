@@ -28,7 +28,7 @@ describe('AgentSkillResources', () => {
 
     expect(resources.getGeneration()).toBe(1);
     expect(invalidateProviderResources).toHaveBeenCalledWith(
-      expect.arrayContaining(['codex', 'grok', 'opencode']),
+      expect.arrayContaining(['codex', 'opencode']),
       1,
     );
     expect(invalidateProviderResources.mock.calls[0][0]).not.toContain('claude');

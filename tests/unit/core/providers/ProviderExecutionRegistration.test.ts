@@ -6,8 +6,6 @@ import { ProviderWorkspaceRegistry } from '@/core/providers/ProviderWorkspaceReg
 import { ClaudeExecutionBackend } from '@/providers/claude/execution/ClaudeExecutionBackend';
 import { ClaudeSubagentHistoryService } from '@/providers/claude/history/ClaudeSubagentHistoryService';
 import { CodexExecutionBackend } from '@/providers/codex/execution/CodexExecutionBackend';
-import { GrokCommandCatalog } from '@/providers/grok/commands/GrokCommandCatalog';
-import { GrokExecutionBackend } from '@/providers/grok/execution/GrokExecutionBackend';
 import { OpencodeCommandCatalog } from '@/providers/opencode/commands/OpencodeCommandCatalog';
 import { OpencodeExecutionBackend } from '@/providers/opencode/execution/OpencodeExecutionBackend';
 
@@ -28,7 +26,6 @@ function createHost(): any {
     settings: {
       providerConfigs: {
         codex: { enabled: true },
-        grok: { enabled: true },
         opencode: { enabled: true },
       },
     },
@@ -39,17 +36,12 @@ describe('provider execution registration', () => {
   afterEach(() => {
     ProviderWorkspaceRegistry.setServices('claude', undefined);
     ProviderWorkspaceRegistry.setServices('codex', undefined);
-    ProviderWorkspaceRegistry.setServices('grok', undefined);
     ProviderWorkspaceRegistry.setServices('opencode', undefined);
   });
 
   it('constructs every registered backend without creating a provider session', () => {
     const host = createHost();
     ProviderWorkspaceRegistry.setServices('codex', {} as any);
-    ProviderWorkspaceRegistry.setServices('grok', {
-      commandCatalog: new GrokCommandCatalog(),
-      modelCatalogCoordinator: {},
-    } as any);
     ProviderWorkspaceRegistry.setServices('opencode', {
       commandCatalog: new OpencodeCommandCatalog(),
     } as any);
@@ -58,8 +50,6 @@ describe('provider execution registration', () => {
       .toBeInstanceOf(ClaudeExecutionBackend);
     expect(ProviderRegistry.createExecutionBackend(host, 'codex'))
       .toBeInstanceOf(CodexExecutionBackend);
-    expect(ProviderRegistry.createExecutionBackend(host, 'grok'))
-      .toBeInstanceOf(GrokExecutionBackend);
     expect(ProviderRegistry.createExecutionBackend(host, 'opencode'))
       .toBeInstanceOf(OpencodeExecutionBackend);
   });
@@ -70,7 +60,6 @@ describe('provider execution registration', () => {
     expect(ProviderRegistry.createSubagentHistoryService(host, 'claude'))
       .toBeInstanceOf(ClaudeSubagentHistoryService);
     expect(ProviderRegistry.createSubagentHistoryService(host, 'codex')).toBeNull();
-    expect(ProviderRegistry.createSubagentHistoryService(host, 'grok')).toBeNull();
     expect(ProviderRegistry.createSubagentHistoryService(host, 'opencode')).toBeNull();
   });
 });

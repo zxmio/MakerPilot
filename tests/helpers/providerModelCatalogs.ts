@@ -2,7 +2,6 @@ import { TEST_CODEX_CATALOG } from '@test/helpers/codexModels';
 
 import { getClaudeProviderSettings, updateClaudeProviderSettings } from '@/providers/claude/settings';
 import { getCodexProviderSettings, updateCodexProviderSettings } from '@/providers/codex/settings';
-import { getGrokProviderSettings, updateCurrentGrokCatalog, updateGrokProviderSettings } from '@/providers/grok/settings';
 import { getOpencodeProviderSettings, updateOpencodeProviderSettings } from '@/providers/opencode/settings';
 export const modelCatalogCases = [
   {
@@ -23,17 +22,6 @@ export const modelCatalogCases = [
       ] });
     },
     read: (settings: Record<string, unknown>) => getCodexProviderSettings(settings).discoveredModels,
-  },
-  {
-    id: 'grok' as const, selected: 'grok/selected',
-    populate(settings: Record<string, unknown>) {
-      updateGrokProviderSettings(settings, { enabled: true, visibleModels: ['selected'] });
-      updateCurrentGrokCatalog(settings, { defaultModelId: 'selected', fingerprint: 'test', refreshedAt: 10, models: [
-        { rawId: 'selected', displayName: 'Selected label', reasoningEfforts: [], supportsReasoning: false },
-        { rawId: 'unselected-catalog-entry', displayName: 'Unselected', reasoningEfforts: [], supportsReasoning: false },
-      ] });
-    },
-    read: (settings: Record<string, unknown>) => getGrokProviderSettings(settings).currentCatalog?.models ?? [],
   },
   {
     id: 'opencode' as const, selected: 'opencode:anthropic/selected',

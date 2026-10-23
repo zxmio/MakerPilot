@@ -14,8 +14,6 @@
   --claudian-brand-codex-rgb: 208, 208, 208;
   --claudian-brand-opencode: #B8B8B8;
   --claudian-brand-opencode-rgb: 184, 184, 184;
-  --claudian-brand-grok: #fff;
-  --claudian-brand-grok-rgb: 255, 255, 255;
   --claudian-error: #dc3545;
   --claudian-compact: #5bc0de;
 
@@ -35,8 +33,6 @@ body.theme-light .claudian-inline-menu-layer {
   --claudian-brand-codex-rgb: 0, 0, 0;
   --claudian-brand-opencode: #707070;
   --claudian-brand-opencode-rgb: 112, 112, 112;
-  --claudian-brand-grok: #000;
-  --claudian-brand-grok-rgb: 0, 0, 0;
   --claudian-selection-check: #16a34a;
 }
 
@@ -67,13 +63,4 @@ body.theme-light .claudian-inline-menu-layer {
   --claudian-brand: var(--claudian-brand-opencode);
   --claudian-brand-rgb: var(--claudian-brand-opencode-rgb);
   --claudian-provider-logo: var(--claudian-brand-opencode);
-}
-
-.claudian-container[data-provider="grok"],
-.claudian-inline-input-container[data-provider="grok"],
-.claudian-inline-menu-layer[data-provider="grok"],
-.claudian-container .claudian-model-option[data-provider="grok"] {
-  --claudian-brand: var(--claudian-brand-grok);
-  --claudian-brand-rgb: var(--claudian-brand-grok-rgb);
-  --claudian-provider-logo: var(--claudian-brand-grok);
 }

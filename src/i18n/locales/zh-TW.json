@@ -767,19 +767,13 @@
         "link": "遷移至 OpenCode v2"
       }
     },
-    "grok": {
-      "environment": {
-        "name": "Grok Build 環境變數",
-        "desc": "僅傳遞給 Grok Build 的環境變數。自訂模型的密鑰保留在此提供者範圍內，並在原生設定中透過 env_key 參照。"
-      }
-    },
     "skills": {
       "subTabs": {
         "claude": "Claude Code",
         "shared": "其他供應商"
       },
       "claudeHelp": ".claude/skills/ 中的 Claude Code 技能與 .claude/commands/ 中的指令。",
-      "sharedHelp": ".agents/skills/ 中供 Codex、OpenCode 與 Grok Build 使用的共用技能。",
+      "sharedHelp": ".agents/skills/ 中供 Codex 與 OpenCode 使用的共用技能。",
       "status": {
         "error": "無法讀取技能資料夾:{message}"
       },

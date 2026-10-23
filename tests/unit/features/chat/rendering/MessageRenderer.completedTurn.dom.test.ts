@@ -480,7 +480,7 @@ it.each(['claude', 'opencode', 'codex'])('shows native throughput for %s on repl
 });
 
 it.each([
-  ['grok', { outputTokens: 125, durationMs: 2500 }],
+  ['antigravity', { outputTokens: 125, durationMs: 2500 }],
   ['claude', undefined],
 ])('omits unavailable or unsupported throughput (%s, %j)', (provider, turnStats) => {
   const { renderer, messagesEl } = setup(provider as string);
