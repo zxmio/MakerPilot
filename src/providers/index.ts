@@ -10,8 +10,8 @@ let builtInProvidersRegistered = false;
 export const BUILT_IN_PROVIDER_MODULES = [
   claudeProviderRegistration,
   codexProviderRegistration,
-  opencodeProviderRegistration,
   antigravityProviderRegistration,
+  opencodeProviderRegistration,
 ] as const;
 
 export function registerBuiltInProviders(): void {
