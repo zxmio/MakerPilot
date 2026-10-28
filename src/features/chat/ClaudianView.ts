@@ -27,6 +27,7 @@ import {
 import { ChatPresentationPlacement } from '@/features/chat/view/ChatPresentationPlacement';
 import { DualPaneLayout, type DualPaneLayoutElements } from '@/features/chat/view/DualPaneLayout';
 import type { ZenModeSlots, ZenModeSource, ZenPresentationPort } from '@/features/chat/zen/types';
+import { MAKERPILOT_ICON_ID } from '@/shared/icons';
 import { VaultMentionDataProvider } from '@/shared/mention/VaultMentionDataProvider';
 
 type LoadableView = {
@@ -146,7 +147,7 @@ export class ClaudianView extends ItemView implements ZenModeSource {
   }
 
   getIcon(): string {
-    return 'bot';
+    return MAKERPILOT_ICON_ID;
   }
 
   getState(): Record<string, unknown> {

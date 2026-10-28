@@ -47,6 +47,7 @@ import { createInlineEditCommand } from './features/inline-edit/inlineEditComman
 import { InlineEditSessionOwner } from './features/inline-edit/InlineEditSessionOwner';
 import { ClaudianSettingTab } from './features/settings/ClaudianSettings';
 import { getBuiltInProviderDefaultConfigs } from './providers/defaultProviderConfigs';
+import { MAKERPILOT_ICON_ID, registerMakerPilotIcon } from './shared/icons';
 
 export default class ClaudianPlugin extends Plugin {
   readonly executionLifecycleRegistry = new ProviderExecutionLifecycleRegistry();
@@ -102,6 +103,7 @@ export default class ClaudianPlugin extends Plugin {
       this.zenMode.start();
       // Provider workspace services are initialized lazily on first use.
 
+      registerMakerPilotIcon();
       this.registerView(
         VIEW_TYPE_CLAUDIAN,
         (leaf) => new ClaudianView(leaf, this.chatHost)
@@ -114,7 +116,7 @@ export default class ClaudianPlugin extends Plugin {
       });
       this.vaultContentEvents.register(eventRef => this.registerEvent(eventRef));
 
-      this.addRibbonIcon('bot', 'Open MakerPilot', () => {
+      this.addRibbonIcon(MAKERPILOT_ICON_ID, 'Open MakerPilot', () => {
         void this.views.activateView();
       });
 

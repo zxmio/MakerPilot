@@ -1,6 +1,6 @@
 import { DEFAULT_CLAUDIAN_SETTINGS as DEFAULT_SETTINGS } from '@test/helpers/defaultSettings';
 import { testClock } from '@test/helpers/testClock';
-import { Notice, TFile, TFolder } from 'obsidian';
+import { addIcon, Notice, TFile, TFolder } from 'obsidian';
 
 import type { ConversationRepository } from '@/app/conversations/ConversationRepository';
 import { PinnedLinkedContentPathCoordinator } from '@/app/settings/PinnedLinkedContentPathCoordinator';
@@ -27,6 +27,7 @@ import {
   getCodexProviderSettings,
   updateCodexProviderSettings,
 } from '@/providers/codex/settings';
+import { MAKERPILOT_ICON_ID } from '@/shared/icons';
 
 // Mock fs for ClaudianService
 jest.mock('fs');
@@ -2603,8 +2604,9 @@ describe('ClaudianPlugin', () => {
       const mockLeaf = { id: 'existing' };
       mockApp.workspace.getLeavesOfType.mockReturnValue([mockLeaf]);
 
+      expect(addIcon).toHaveBeenCalledWith(MAKERPILOT_ICON_ID, expect.stringContaining('<path'));
       expect(plugin.addRibbonIcon).toHaveBeenCalledWith(
-        'bot',
+        MAKERPILOT_ICON_ID,
         'Open MakerPilot',
         expect.any(Function),
       );
