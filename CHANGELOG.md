@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.9 — 2026-12-07
+
+- Fix a Markdown parsing loop that could freeze Obsidian and turn the whole window white. It hit any message containing a blockquote whose first line is `>` followed by five or more spaces and nothing else; the loop kept allocating until the renderer ran out of memory, and reopening the conversation at startup triggered it again. Ported from Claudian #2342.
+
 ## 0.2.8 — 2026-10-24
 
 - Refine the history menu: the archive switch is a footer flush with the menu's bottom edge, dates keep their full width, and a row's actions replace its date on hover instead of covering the title.
