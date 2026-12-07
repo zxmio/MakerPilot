@@ -31,6 +31,11 @@ import { MAKERPILOT_ICON_ID } from '@/shared/icons';
 
 // Mock fs for ClaudianService
 jest.mock('fs');
+// Reading PATH launches the host's interactive login shell (up to 10s), which these
+// plugin-level tests do not cover; loginShellPath.test.ts owns that behavior.
+jest.mock('@/core/process/loginShellPath', () => ({
+  resolveLoginShellPath: jest.fn(async () => undefined),
+}));
 
 // Now import the plugin after mocking
 import ClaudianPlugin from '@/main';
