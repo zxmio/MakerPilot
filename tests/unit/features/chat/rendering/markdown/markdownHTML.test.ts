@@ -11,6 +11,13 @@ describe('markdownHtml', () => {
       );
     });
 
+    it('continues past an empty indented code block that opens a quote', () => {
+      // The empty code block ends at its own newline; the scan must still advance to the next line.
+      expect(escapeRawHTMLTags('## Title\n\n>     \n- <b>item</b>')).toBe(
+        '## Title\n\n>     \n- &lt;b&gt;item&lt;/b&gt;'
+      );
+    });
+
     it('preserves inline, fenced, and indented code', () => {
       const markdown = [
         '`<meta-name>` and <meta-name>',

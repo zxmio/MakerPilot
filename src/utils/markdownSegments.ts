@@ -18,7 +18,8 @@ function getCodeBlocks(markdown: string): Map<number, CodeBlock> {
     enter(node) {
       if (node.name !== 'FencedCode' && node.name !== 'CodeBlock') return;
       const marker = node.name === 'FencedCode' ? node.node.getChild('CodeMark') : null;
-      const lineStart = markdown.lastIndexOf('\n', node.from) + 1;
+      // An empty block can start at the newline ending its line; key it by that line.
+      const lineStart = markdown.lastIndexOf('\n', node.from - 1) + 1;
       let end = node.to;
       if (markdown.startsWith('\r\n', end)) end += 2;
       else if (markdown[end] === '\n') end += 1;
@@ -746,7 +747,8 @@ function splitMarkdown(markdown: string): MarkdownSegment[] {
       }
       appendSegment(segments, markdown.slice(lineEnd, codeBlock.end), false);
       sealLastSegment(segments);
-      lineStart = codeBlock.end;
+      // An empty block can end before this line does; never move the scan backward.
+      lineStart = Math.max(codeBlock.end, lineEnd);
       continue;
     }
 
