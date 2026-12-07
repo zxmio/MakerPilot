@@ -3,6 +3,7 @@
 ## 0.2.9 — 2026-12-07
 
 - Fix a Markdown parsing loop that could freeze Obsidian and turn the whole window white. It hit any message containing a blockquote whose first line is `>` followed by five or more spaces and nothing else; the loop kept allocating until the renderer ran out of memory, and reopening the conversation at startup triggered it again. Ported from Claudian #2342.
+- Update cross-spawn, ws, hono, fast-uri and the test toolchain past published security advisories.
 
 ## 0.2.8 — 2026-10-24
 
