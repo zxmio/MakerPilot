@@ -25,7 +25,7 @@ export default {
             body: JSON.stringify({ tool: spec.name, args, callerNativeId: ctx.sessionID }),
             signal: ctx.signal,
           });
-          if (!response.ok) throw new Error('Claudian session tools unavailable (' + response.status + ').');
+          if (!response.ok) throw new Error('MakerPilot session tools unavailable (' + response.status + ').');
           const result = await response.json();
           if (result.isError) throw new Error(result.text);
           return { output: result.text };

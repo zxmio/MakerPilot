@@ -76,7 +76,7 @@ describe('invokeSessionTool', () => {
 
     for (const result of results) {
       expect(result.isError).toBe(true);
-      expect(result.text).toMatch(/only available in Claudian main chat sessions/);
+      expect(result.text).toMatch(/only available in MakerPilot main chat sessions/);
     }
     expect(port.list).not.toHaveBeenCalled();
     expect(port.send).not.toHaveBeenCalled();

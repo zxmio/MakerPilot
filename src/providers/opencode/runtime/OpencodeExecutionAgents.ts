@@ -27,7 +27,7 @@ export function buildAgentConfig(
   return profile === 'readonly'
     ? {
       definition: {
-        description: 'Claudian read-only execution agent.',
+        description: 'MakerPilot read-only execution agent.',
         mode: 'primary',
         permission: {
           '*': 'deny',
@@ -45,7 +45,7 @@ export function buildAgentConfig(
     }
     : {
       definition: {
-        description: 'Claudian passive execution agent.',
+        description: 'MakerPilot passive execution agent.',
         mode: 'primary',
         permission: {
           '*': 'deny',

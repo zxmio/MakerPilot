@@ -14,8 +14,9 @@ describe('systemPrompt', () => {
       expect(prompt).not.toContain('## User Context');
       expect(prompt).not.toContain('You are collaborating with');
       expect(prompt).toContain(
-        "You are Claudian, operating inside **Alice**'s Obsidian Vault. The current working directory is the Vault root.",
+        "You are MakerPilot, operating inside **Alice**'s Obsidian Vault. The current working directory is the Vault root.",
       );
+      expect(prompt).not.toMatch(/\bClaudian\b/);
       expect(prompt).toContain('## Runtime Context');
       expect(prompt).toContain('Vault absolute path: /vault');
       expect(prompt).toContain('## Path Conventions');
@@ -46,7 +47,7 @@ describe('systemPrompt', () => {
       const prompt = buildSystemPrompt();
       expect(prompt).toContain('Use `bash: date` to get the current date and time. Never guess or assume.');
       expect(prompt).not.toContain('## Current Date');
-      expect(prompt).toContain('Claudian');
+      expect(prompt).toContain('MakerPilot');
       expect(prompt).toContain('## Path Conventions');
       expect(prompt).toContain('# User Message Context');
       expect(prompt).not.toContain('Knowledge Status');

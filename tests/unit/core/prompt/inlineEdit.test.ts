@@ -50,6 +50,8 @@ describe('getInlineEditSystemPrompt', () => {
     expect(prompt).toContain('## Runtime Context');
     expect(prompt).toContain('Current date: Mocked Date.');
     expect(prompt).toContain('Vault absolute path: /vault');
+    expect(prompt).toContain('You are MakerPilot, an editor operating inside an Obsidian Vault.');
+    expect(prompt).not.toMatch(/\bClaudian\b/);
     expect(prompt).toContain('current working directory is the Vault root');
   });
 

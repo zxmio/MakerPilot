@@ -2706,7 +2706,7 @@ describe('CodexExecutionBackend', () => {
     expect(mockTransportRequest).toHaveBeenCalledWith('thread/resume', expect.objectContaining({
       threadId: 'thread-fork',
       experimentalRawEvents: true,
-      baseInstructions: expect.stringContaining('predates Claudian client-hosted workspace dependency tools'),
+      baseInstructions: expect.stringContaining('predates MakerPilot client-hosted workspace dependency tools'),
     }));
 
     const forkedSnapshot = session.getSnapshot();

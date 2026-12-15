@@ -116,7 +116,7 @@ it.each([
   ['claudian_send_message', { sessionId: RECIPIENT, text: MESSAGE }, /Message session/],
 ])('shows the error text of a failed %s call', (name, input, header) => {
   const h = setup();
-  const error = 'Session tools are only available in Claudian main chat sessions with the default tool policy.';
+  const error = 'Session tools are only available in MakerPilot main chat sessions with the default tool policy.';
   try {
     h.renderer.renderMessages([assistant([{ id: 'failed', name, input, status: 'error', result: error }])], () => '');
     const card = expand(h.messagesEl, header);
