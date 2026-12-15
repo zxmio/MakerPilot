@@ -212,7 +212,8 @@ describe('ClaudeExecutionEventNormalizer api error messages', () => {
   function expectAuthenticationOverrideGuidance(message: string): void {
     expect(message).toContain('If the same CLI works with a subscription separately');
     expect(message).toContain('inherited ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN');
-    expect(message).toContain('Settings → Claudian → Providers → Claude Code → Environment → Custom variables');
+    expect(message).toContain('Settings → MakerPilot → Providers → Claude Code → Environment → Custom variables');
+    expect(message).not.toContain('Claudian');
     expect(message).toContain('Claude only');
     expect(message).toContain('only for the conflicting credential you intend to disable');
     expect(message).toContain('ANTHROPIC_API_KEY=');
@@ -398,6 +399,24 @@ describe('ClaudeExecutionEventNormalizer api error messages', () => {
       if (previousToken === undefined) delete process.env.ANTHROPIC_AUTH_TOKEN;
       else process.env.ANTHROPIC_AUTH_TOKEN = previousToken;
     }
+  });
+
+  // Expired-login prose as Claude Code 2.1.332 words it; re-signing in is the fix, not a credential override.
+  it.each([
+    'Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` '
+      + 'to sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs',
+    'Failed to authenticate: this login reached its time limit · Sign in again to continue',
+    'Failed to authenticate: OAuth session expired and could not be refreshed',
+    'Failed to authenticate: your claude.ai login expired. Claude Code tried your API key instead, '
+      + "but it doesn't have enough credit. Run `claude auth login` to sign in again",
+  ])('keeps expired-login prose without the override hint: %s', prose => {
+    const events = new ClaudeExecutionEventNormalizer().normalize(
+      apiErrorMessage([{ type: 'text', text: prose }], 'authentication_failed'),
+      'requested',
+    );
+
+    expect(nativeError(events)).toBe(prose);
+    expect(events.filter(event => event.type === 'output')).toEqual([]);
   });
 
   it.each([

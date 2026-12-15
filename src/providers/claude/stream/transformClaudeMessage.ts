@@ -122,12 +122,18 @@ function describeAssistantError(error: SDKAssistantMessageError): string {
  */
 const AUTHENTICATION_CONFLICT_HINT =
   'If the same CLI works with a subscription separately, an inherited ANTHROPIC_API_KEY or '
-  + 'ANTHROPIC_AUTH_TOKEN may be interfering. In Settings → Claudian → Providers → Claude Code → Environment → Custom variables '
+  + 'ANTHROPIC_AUTH_TOKEN may be interfering. In Settings → MakerPilot → Providers → Claude Code → Environment → Custom variables '
   + '(Claude only), add an empty assignment only for the conflicting credential you intend to disable, '
   + 'such as ANTHROPIC_API_KEY= or ANTHROPIC_AUTH_TOKEN=.';
 
+/**
+ * The SDK reports an expired sign-in as plain `authentication_failed`; only the CLI's prose tells it
+ * apart. Signing in again is the fix there, so the credential-override hint would only mislead.
+ */
+const EXPIRED_LOGIN_PROSE = /\blogin reached its time limit\b|\bOAuth session expired\b|\bclaude\.ai login expired\b/i;
+
 function withAuthenticationConflictHint(error: SDKAssistantMessageError, diagnostic: string): string {
-  if (error !== 'authentication_failed') return diagnostic;
+  if (error !== 'authentication_failed' || EXPIRED_LOGIN_PROSE.test(diagnostic)) return diagnostic;
   return `${diagnostic}\n\n${AUTHENTICATION_CONFLICT_HINT}`;
 }
 
